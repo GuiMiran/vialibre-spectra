@@ -4,6 +4,7 @@
 
 | Requisito | Implementación | Comprobación local | Resultado |
 | --- | --- | --- | --- |
+| FR-014 | `app/rodalies/adaptador.js` | revisión de la URL configurable del relé | se conserva la configuración explícita |
 | FR-015 / AC-024 | `app/dev-server.js` | `/api/base`, `/api/red` y `/api/estado` sin `FIXTURES` | 200 |
 | FR-017 / AC-025 | `app/dev-server.js`, `app/rodalies/adaptador.js` | `/rele/posiciones`, `/rele/retrasos` | 200 con feeds reales |
 | FR-016 / AC-026 | `rele/worker.js` | `test/local-connectivity.test.mjs` | origen local reflejado; origen ajeno sin ACAO |
