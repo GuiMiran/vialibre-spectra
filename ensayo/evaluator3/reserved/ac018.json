@@ -1,0 +1,145 @@
+{
+  "descripcion": "R2 con delay 1560 s, R3 sin tripUpdate (retraso desconocido), R4 con delay 0.",
+  "t0": "2026-12-17T08:00:00Z",
+  "t0_ms": 1797494400000,
+  "proyeccion": {
+    "tipo": "mercator",
+    "escala": 14993.826813824811,
+    "traslacion": [
+      24.317636074069355,
+      12438.06592577103
+    ]
+  },
+  "escalaKm": 3.1423079394637585,
+  "turnos": [
+    {
+      "posiciones": {
+        "header": {
+          "gtfsRealtimeVersion": "2.0",
+          "incrementality": "FULL_DATASET",
+          "timestamp": 1797494385
+        },
+        "entity": [
+          {
+            "id": "VP_R2-77411",
+            "vehicle": {
+              "trip": {
+                "tripId": "5150J77411"
+              },
+              "currentStatus": "IN_TRANSIT_TO",
+              "timestamp": 1797494382,
+              "stopId": "71802",
+              "vehicle": {
+                "id": "77411",
+                "label": "R2-77411"
+              },
+              "position": {
+                "latitude": 41.379792,
+                "longitude": 2.141002
+              }
+            }
+          },
+          {
+            "id": "VP_R3-15209",
+            "vehicle": {
+              "trip": {
+                "tripId": "5150J15209"
+              },
+              "currentStatus": "IN_TRANSIT_TO",
+              "timestamp": 1797494379,
+              "stopId": "79109",
+              "vehicle": {
+                "id": "15209",
+                "label": "R3-15209"
+              },
+              "position": {
+                "latitude": 41.599626,
+                "longitude": 2.291179
+              }
+            }
+          },
+          {
+            "id": "VP_R4-28150",
+            "vehicle": {
+              "trip": {
+                "tripId": "5150J28150"
+              },
+              "currentStatus": "IN_TRANSIT_TO",
+              "timestamp": 1797494383,
+              "stopId": "78700",
+              "vehicle": {
+                "id": "28150",
+                "label": "R4-28150"
+              },
+              "position": {
+                "latitude": 41.567614,
+                "longitude": 2.039738
+              }
+            }
+          }
+        ]
+      },
+      "retrasos": {
+        "header": {
+          "gtfsRealtimeVersion": "2.0",
+          "incrementality": "FULL_DATASET",
+          "timestamp": 1797494385
+        },
+        "entity": [
+          {
+            "id": "TU_5150J77411",
+            "tripUpdate": {
+              "trip": {
+                "tripId": "5150J77411"
+              },
+              "delay": 1560,
+              "stopTimeUpdate": [
+                {
+                  "stopId": "71802",
+                  "arrival": {
+                    "time": 1797496200,
+                    "delay": 1560
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "TU_5150J28150",
+            "tripUpdate": {
+              "trip": {
+                "tripId": "5150J28150"
+              },
+              "delay": 0,
+              "stopTimeUpdate": [
+                {
+                  "stopId": "78700",
+                  "arrival": {
+                    "time": 1797494520,
+                    "delay": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "esperado": {
+    "grave": "77411",
+    "desconocido": "15209",
+    "puntual": "28150",
+    "texto_retraso": "+26 min",
+    "texto_desconocido": "sin dato de retraso",
+    "total_mapa": "3",
+    "total_retrasos": "1",
+    "mediana": "26",
+    "filas_contienen": [
+      "77411"
+    ],
+    "filas_excluyen": [
+      "15209"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+.....                                                                    [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../evaluator2/test_vigilancia.py::test_ac012_parado_fuera_de_estacion
+PASSED ../evaluator2/test_vigilancia.py::test_ac013_salto_y_congelado
+PASSED ../evaluator2/test_vigilancia.py::test_ac014_resolucion_y_no_duplicacion
+PASSED ../evaluator2/test_vigilancia.py::test_ac015_revision_humana
+PASSED ../evaluator2/test_vigilancia.py::test_ac016_exportacion_y_limites
+5 passed in 238.66s (0:03:58)
+

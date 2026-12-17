@@ -1,0 +1,79 @@
+{
+  "descripcion": "header.timestamp con 180 s de antigüedad respecto al reloj del navegador.",
+  "t0": "2026-12-17T08:00:00Z",
+  "t0_ms": 1797494400000,
+  "proyeccion": {
+    "tipo": "mercator",
+    "escala": 14993.826813824811,
+    "traslacion": [
+      24.317636074069355,
+      12438.06592577103
+    ]
+  },
+  "escalaKm": 3.1423079394637585,
+  "turnos": [
+    {
+      "posiciones": {
+        "header": {
+          "gtfsRealtimeVersion": "2.0",
+          "incrementality": "FULL_DATASET",
+          "timestamp": 1797494220
+        },
+        "entity": [
+          {
+            "id": "VP_R1-25866",
+            "vehicle": {
+              "trip": {
+                "tripId": "5150J25866"
+              },
+              "currentStatus": "IN_TRANSIT_TO",
+              "timestamp": 1797494216,
+              "stopId": "79502",
+              "vehicle": {
+                "id": "25866",
+                "label": "R1-25866"
+              },
+              "position": {
+                "latitude": 41.533297,
+                "longitude": 2.445559
+              }
+            }
+          }
+        ]
+      },
+      "retrasos": {
+        "header": {
+          "gtfsRealtimeVersion": "2.0",
+          "incrementality": "FULL_DATASET",
+          "timestamp": 1797494220
+        },
+        "entity": [
+          {
+            "id": "TU_5150J25866",
+            "tripUpdate": {
+              "trip": {
+                "tripId": "5150J25866"
+              },
+              "delay": 0,
+              "stopTimeUpdate": [
+                {
+                  "stopId": "79502",
+                  "arrival": {
+                    "time": 1797494700,
+                    "delay": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "esperado": {
+    "edad_s": 180,
+    "cabecera": "En vivo · Renfe Rodalies, datos de las 08:57",
+    "hhmm": "08:57",
+    "hhmm_utc_incorrecta": "07:57"
+  }
+}
