@@ -16,3 +16,5 @@ Iteración 2 (17/12/2026). Specs v0.2 completadas con la app de referencia en pr
 **Traza inversa de referencia:** cartografía → BR-001, temporización y frescura → BR-005, ficha → BR-006, interpolación visual → BR-007, preferencias → BR-008, lista → BR-003 y BR-009. El candidato documenta en TRAZA.md la función que implementa cada regla.
 
 **Brechas:** fuente real y contrato completo del servidor; mensaje de reintento inconsistente con el intervalo; reintento de geometría tras fallo para la misma versión; comportamiento ante respuestas concurrentes o fuera de orden y marcas malformadas; verificación de detalles cartográficos, gestos y accesibilidad con un candidato. No se muestra un panel operativo de incidencias Adif en el código examinado.
+
+| BR-021 a BR-031 (capa 14) | specs/002-rodalies-en-vivo | AC-017..AC-023 | Pendiente |

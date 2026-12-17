@@ -15,3 +15,5 @@ PRE · Arranque, vuelta a la pestaña o turno visible de actualización. POST ·
 ### OP-004: Consultar llegadas
 
 PRE · Instantánea, tipos activos y zona. POST · Lista filtrada, ordenada, paginada visualmente y totales globales por tipos. ERROR · Lista vacía con mensaje de espera si no hay trenes o de ausencia de retrasos coincidentes si existen trenes. BR-002, BR-003, BR-004, BR-009.
+
+**Ampliación compatible de OP-003 (capa 14):** campos opcionales `lin` (línea) y `retDesconocido` (booleano); con `retDesconocido`, `ret` puede faltar. Solo en modo Rodalies.

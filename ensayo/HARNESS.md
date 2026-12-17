@@ -27,3 +27,16 @@ Lo comparten el reconstructor y el evaluador para poder probar la app como caja 
 | `aviso-inicial` | Aviso de primera visita |
 | `omitir-aviso` | Checkbox «no volver a mostrar» |
 | `cerrar-aviso` | Botón para cerrar el aviso inicial |
+
+## Ampliación fase 3 · modo Rodalies
+| testid | Qué es |
+|---|---|
+| `marcador` | Además, `data-nivel="desconocido"` para trenes con `retDesconocido` y `data-linea` (p. ej. `R2`) |
+| `filtro-tipo` | Además `data-tipo="rod"` (solo en modo Rodalies) |
+| `ficha-linea` | Línea del tren seleccionado (texto, p. ej. `R2`) |
+| `ficha-proxima` | Nombre de la próxima estación y, si existe, su hora HH:MM |
+| `ficha-velocidad` | Texto de velocidad de la ficha (`NN km/h`, `Parado` o `calculando…`) |
+| `atribucion` | Texto de atribución de BR-031 |
+| `banda-simulacion` | Banda de simulación; no debe existir en modo Rodalies |
+
+La página de Rodalies es `app/rodalies/index.html`. Lee el relé en la URL de `VIALIBRE_CONFIG.rele` (por defecto `https://vialibre-rele.guidomirandamercado.workers.dev`), rutas `/posiciones` y `/retrasos`.
