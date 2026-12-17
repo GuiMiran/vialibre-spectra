@@ -184,12 +184,19 @@
   /* ---------------- explicaciones (BR-017, INV-009) ---------------- */
   // Solo describen valores observados. Nunca atribuyen causas.
 
+  // Fase 3 (BR-030): si los umbrales traen `escalaKm` (modo Rodalies), las distancias se explican en km.
+  function km(U) { return num(U.escalaKm) && U.escalaKm > 0 ? U.escalaKm : null; }
+  function dist(u, U) {
+    var e = km(U);
+    return e ? String(redondear(u / e, 2)).replace('.', ',') + ' km' : Math.round(u) + ' unidades';
+  }
+
   function explicar(a, U) {
     var ev = a.evidencias, n = a.nEvidencias, ult = ev[ev.length - 1], pri = ev[0];
     if (a.tipo === 'parado') {
       var durP = (Date.parse(ult.hora) - Date.parse(pri.hora)) / 1000;
       return 'Sin velocidad (menos de ' + U.kmhParado + ' km/h) en ' + n + ' instantáneas durante ' + duracion(durP) +
-        ', a ' + Math.round(ult.distEstacion) + ' unidades de la estación más cercana (' + ult.estacion + ').';
+        ', a ' + dist(ult.distEstacion, U) + ' de la estación más cercana (' + ult.estacion + ').';
     }
     if (a.tipo === 'congelado') {
       var durC = (Date.parse(ult.servidor) - Date.parse(pri.servidor)) / 1000;
@@ -198,8 +205,10 @@
     }
     if (a.tipo === 'salto') {
       var d = a.detalle;
-      return 'Desplazamiento de ' + Math.round(d.distancia) + ' unidades en ' + redondear(d.segundos, 1) +
-        ' s entre dos observaciones consecutivas (' + redondear(d.velocidad, 1) + ' unidades/s; umbral ' + U.velSalto + ').' +
+      var e = km(U);
+      return 'Desplazamiento de ' + dist(d.distancia, U) + ' en ' + redondear(d.segundos, 1) +
+        ' s entre dos observaciones consecutivas (' + (e ? String(redondear(d.velocidad / e, 2)).replace('.', ',') + ' km/s; umbral ' +
+        String(redondear(U.velSalto / e, 2)).replace('.', ',') + ' km/s' : redondear(d.velocidad, 1) + ' unidades/s; umbral ' + U.velSalto) + ').' +
         (d.saltos > 1 ? ' Se han observado ' + d.saltos + ' desplazamientos así.' : '');
     }
     if (a.tipo === 'fuente') {
@@ -416,13 +425,13 @@
 
   /* ---------------- OP-005 ---------------- */
 
-  function exportar(registro, ahoraMs) {
+  function exportar(registro, ahoraMs, umbrales) {
     var R = clonar(registro) || registroVacio();
     return {
       formato: 'vialibre-avisos/1',
       generado: iso(num(ahoraMs) ? ahoraMs : Date.now()),
       nota: 'Avisos del vigilante sobre datos públicos con retraso. No es un sistema de seguridad ferroviaria; las decisiones son humanas.',
-      umbrales: umbralesCon(),
+      umbrales: umbralesCon(umbrales),
       avisos: ordenar(R.avisos).map(function (a) {
         return { id: a.id, tipo: a.tipo, tren: a.tren, estado: a.estado, primera: a.primera, ultima: a.ultima,
           resuelto: a.resuelto, origen: a.origen, destino: a.destino, explicacion: a.explicacion,

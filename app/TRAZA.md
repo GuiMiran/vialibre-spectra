@@ -111,3 +111,45 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - `index.html`: sección `panel-avisos` y carga de `vigilante.js`.
 - `style.css`: estilos del panel y marca `.con-aviso`.
 - `dev-server.js`: `ESCENARIO=vigilancia` (`estadoVigilancia`, `VIG_PASO`).
+
+## Fase 3 — Rodalies en vivo (14-rodalies.md, specs/002-rodalies-en-vivo)
+
+`adaptador.js` = `app/rodalies/adaptador.js`. Pruebas propias del constructor (desechables, fuera del repo): unitarias en Node del adaptador y Playwright sobre `rodalies/index.html` con GTFS-RT sintético. No sustituyen a la batería independiente (T008).
+
+| Regla / requisito | Implementación |
+|---|---|
+| BR-021 · FR-006 | `adaptador.js`: `esRodalies`, `partesEtiqueta`; los demás vehículos se ignoran en `adaptar`. |
+| BR-022 · FR-007 | `adaptador.js`: `proyectar` (Mercator con `proyeccion.escala` y `traslacion`); sin posición → `sinPosicion` (DUDAS F3-11, F3-19). |
+| BR-023 | `adaptador.js`: `n` tras el guion, `p = 30`, `lin`, `color`; `app.js`: `TIPOS` con `rod` en modo Rodalies, `NOMBRE_PROD[30]`, `data-linea` en `pintarTrenes`; colores en `pintarRed` (`CFG.coloresRed`) y en la ficha (`CFG.coloresLinea`). |
+| BR-024 · FR-008 | `adaptador.js`: `ret` = `round(delay/60)` por `tripId`, si no `retDesconocido`; `app.js`: `sinRet`, `nivelTren` (`desconocido`), `durTren` («sin dato de retraso»), `filasLlegadas` y `totales` los excluyen; gris en `rodalies.css`. |
+| BR-025 · FR-009 | `adaptador.js`: memoria `{ult, ant, visto}` por etiqueta, ventana 5–180 s, descarte > 200 km/h, `STOPPED_AT` → `kmh = 0` sin `vx`, `vy` (DUDAS F3-03, F3-04, F3-09). |
+| BR-026 · FR-010 | `adaptador.js`: `ts` = `vehicle.timestamp`·1000; `fuentes.renfe.hora` = `flotaHora` = ISO de `header.timestamp`; `generado` = `ahoraMs`. |
+| BR-027 · FR-011 | `adaptador.js`: `est` desde `base-cat.json`, `sig`/`ant` según `currentStatus`, `00000` o desconocido sin `sig`, `hs` con `hhmmMadrid` si coincide la parada; sin `des` ni `lleg`. `app.js`: `fichaRodalies` (`ficha-linea`, `ficha-proxima`, `ficha-velocidad`), filas de lista en modo Rodalies. |
+| BR-028 · FR-014 | `adaptador.js`: textos `textoVivo`/`textoAntiguo` en `VIALIBRE_CONFIG`, `rele` configurable, `estadoVivo` → 502 si fallan `/posiciones` o la base; `app.js`: `txtCfg` en `pintarCabecera`. BR-005 sin cambios (`actualizar`). |
+| BR-029 | `app.js`: `CFG`, `RODALIES`; cada gancho comprueba el modo o la presencia de configuración. Sin `VIALIBRE_CONFIG`, mismos textos, tipos, prefijo de almacenamiento y ficha (salvo el `data-testid` añadido, F3-18). |
+| BR-030 · FR-012 | `app.js`: `umbralesVig` (0,3 km y 0,15 km/s × `escalaKm`), `pintarUmbrales`, `distTxt`; `vigilante.js`: `explicar` en km si los umbrales traen `escalaKm`, `exportar(registro, ahora, umbrales)`. |
+| BR-031 · FR-013 | `rodalies/index.html`: `[data-testid=atribucion]` en barra fija inferior; aviso inicial y pie con «no oficial» y «no es un sistema de seguridad»; sin `banda-simulacion`. |
+| OP-006 | `adaptador.js`: `leerRele('/posiciones')`, `leerRele('/retrasos')` (este último tolera fallo → `null`). |
+| OP-007 | `adaptador.js`: `adaptar(posiciones, retrasos, estatico, anterior, ahoraMs)` pura → `{estado, memoria}`; `module.exports` y `window.AdaptadorRodalies`. `base` y `red` para OP-001/OP-002. |
+| INV-010 | `app.js`: `filasLlegadas` filtra `!sinRet(t)`. |
+| INV-011 | `adaptador.js`: cada campo sale del feed (`n`, `lin`, `x`, `y`, `ts`, `ret`, `sig`, `ant`, `hs`, `kmh` estimada por BR-025) o de `base-cat.json` (`est`, `color`); no se emiten `des`, `ori` ni `lleg`. |
+| INV-012 | `rodalies/index.html`: atribución estática en el DOM, sin `hidden`, `position: sticky` y `z-index` sobre el velo (`rodalies.css`). |
+
+### Criterios de aceptación de fase 3 (observables con HARNESS.md)
+
+| AC | Cómo se observa | Implementación |
+|---|---|---|
+| AC-017 | Un `marcador[data-linea=R1]`, el R4 en «1 tren sin posición», ningún C4. | `esRodalies`, `proyectar`, `sinPosicion`. |
+| AC-018 | `data-nivel=grave`, fila `+26 min`; el otro `data-nivel=desconocido`, ficha «sin dato de retraso», fuera de `total-retrasos` y `mediana`. | `adaptar`, `nivelTren`, `durTren`, `totales`, `filasLlegadas`. |
+| AC-019 | `ficha-velocidad` «72 km/h» con dos lecturas a 20 s y 0,40 km; «calculando…» con una. | BR-025 en `adaptar`; `objetivo` extrapola con `vx`, `vy`. |
+| AC-020 | Cabecera «Renfe no responde…» con 181 s; 502 → `aviso-conexion` y marcadores conservados. | `frescura` (sin cambios), `estadoVivo`. |
+| AC-021 | `atribucion` visible con los tres textos; sin `banda-simulacion`. | `rodalies/index.html`. |
+| AC-022 | `ficha-linea` «R2», `ficha-proxima` «Estación · HH:MM». | `fichaRodalies`, `hhmmMadrid`. |
+| AC-023 | AC-001..AC-016 en `app/` (modo base). | BR-029; regresión `ensayo/evaluator2`. |
+
+### Ficheros de fase 3
+
+- `rodalies/adaptador.js` (nuevo): OP-007 puro, `base`, `red`, configuración por defecto e intercepción de `fetch`.
+- `rodalies/index.html` (nuevo), `rodalies/rodalies.css` (nuevo), `rodalies/pagina.js` (nuevo, solo presentación: leyenda de líneas y etiquetas al acercar).
+- `app.js`: `CFG`/`RODALIES`, `TIPOS` y prefijo de almacenamiento en modo Rodalies, `sinRet`/`nivelTren`/`durTren`, `filasLlegadas`, `totales`, `pintarCabecera`, `pintarRed`, `pintarTrenes`, `pintarFicha` + `fichaRodalies`, `pintarLista`, `umbralesVig`, `distTxt`, `pintarUmbrales`, `exportarRegistro`.
+- `vigilante.js`: `km`, `dist` en `explicar`; tercer parámetro opcional de `exportar`.

@@ -14,10 +14,13 @@
   var BREAK_PX = 760;                 // BR-003 / BR-010
   var VB_ESCRITORIO = { x: -90, y: -50, w: 1120, h: 920 };   // BR-010
   var VB_MOVIL = { x: 40, y: 10, w: 930, h: 840 };           // BR-010
-  var CLAVE = 'vialibre.';            // prefijo de localStorage (BR-008)
+  // Fase 3 (capa 14): configuración opcional de la página. Sin ella, todo es como en las fases 1–2 (BR-029).
+  var CFG = window.VIALIBRE_CONFIG || null;
+  var RODALIES = !!(CFG && CFG.modo === 'rodalies');
+  var CLAVE = RODALIES ? 'vialibre.rodalies.' : 'vialibre.';   // prefijo de localStorage (BR-008; DUDAS F3-05)
 
-  // BR-004: tipos de producto → filtro
-  var TIPOS = [
+  // BR-004: tipos de producto → filtro (modo Rodalies: solo `rod`, p = 30; BR-023, BR-029)
+  var TIPOS = RODALIES ? [{ id: 'rod', nombre: 'Rodalies', prods: [30] }] : [
     { id: 'ave',   nombre: 'AVE',                 prods: [2, 25] },
     { id: 'avlo',  nombre: 'Avlo',                prods: [28] },
     { id: 'avant', nombre: 'Avant',               prods: [3] },
@@ -27,12 +30,14 @@
     { id: 'iryo',  nombre: 'Iryo',                prods: [], sinDatos: true },
     { id: 'ouigo', nombre: 'Ouigo',               prods: [], sinDatos: true }
   ];
+  function txtCfg(k, def) { return CFG && typeof CFG[k] === 'string' ? CFG[k] : def; }
   var SOPORTADOS = TIPOS.filter(function (t) { return !t.sinDatos; }).map(function (t) { return t.id; });
   var TIPO_POR_PROD = {};
   TIPOS.forEach(function (t) { t.prods.forEach(function (p) { TIPO_POR_PROD[p] = t; }); });
 
   // Nombre comercial más preciso para la ficha
   var NOMBRE_PROD = { 2: 'AVE', 25: 'AVE', 28: 'Avlo', 3: 'Avant', 11: 'Alvia', 10: 'Euromed' };
+  if (RODALIES) NOMBRE_PROD[30] = 'Rodalies';
 
   // POL-002: zonas
   var ZONAS = {
@@ -107,6 +112,11 @@
     return 'normal';
   }
 
+  // BR-024 / BR-029: nivel `desconocido` solo en modo Rodalies
+  function sinRet(t) { return RODALIES && !!t.retDesconocido; }
+  function nivelTren(t) { return sinRet(t) ? 'desconocido' : nivel(t.ret); }
+  function durTren(t) { return sinRet(t) ? 'sin dato de retraso' : durTxt(t.ret); }
+
   // BR-002
   function durTxt(ret) {
     if (!num(ret) || ret === 0) return 'En hora';
@@ -159,7 +169,7 @@
   // OP-004 / BR-003 / INV-001
   function filasLlegadas() {
     var filas = S.trenes.filter(function (t) {
-      return esActivo(t) && num(t.ret) && t.ret >= 5 && enZona(t, S.zona);
+      return esActivo(t) && !sinRet(t) && num(t.ret) && t.ret >= 5 && enZona(t, S.zona);   // INV-010
     });
     // orden por retraso descendente, estable
     return filas.map(function (t, i) { return { t: t, i: i }; })
@@ -170,8 +180,9 @@
   // BR-009 / INV-005 (independiente de la zona)
   function totales() {
     var act = S.trenes.filter(esActivo);
-    var retrasos = act.filter(function (t) { return num(t.ret) && t.ret >= 5; }).length;
-    var vals = act.map(function (t) { return Math.max(0, num(t.ret) ? t.ret : 0); })
+    var conDato = act.filter(function (t) { return !sinRet(t); });   // BR-024: fuera del total y del indicador
+    var retrasos = conDato.filter(function (t) { return num(t.ret) && t.ret >= 5; }).length;
+    var vals = conDato.map(function (t) { return Math.max(0, num(t.ret) ? t.ret : 0); })
       .sort(function (a, b) { return a - b; });
     var med = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
     return { mapa: act.length, retrasos: retrasos, mediana: med };
@@ -217,8 +228,8 @@
     var txt;
     if (f === 'cargando') txt = 'Conectando…';
     else if (f === 'sinconexion') txt = 'Sin conexión. Aún no hay datos.';
-    else if (f === 'antiguo') txt = 'Renfe no responde. Últimos datos de las ' + hhmmDe(S.snap.flotaHora);
-    else txt = 'En vivo, datos de Renfe de las ' + hhmmDe(S.snap.flotaHora);
+    else if (f === 'antiguo') txt = txtCfg('textoAntiguo', 'Renfe no responde. Últimos datos de las ') + hhmmDe(S.snap.flotaHora);
+    else txt = txtCfg('textoVivo', 'En vivo, datos de Renfe de las ') + hhmmDe(S.snap.flotaHora);   // BR-028
     var span = c.querySelector('.txt');
     if (span.textContent !== txt) span.textContent = txt;
     c.setAttribute('data-estado', f);
@@ -335,8 +346,11 @@
     var g = $('#capa-red');
     g.textContent = '';
     g.setAttribute('data-version', version == null ? '' : String(version));
-    (S.red || []).forEach(function (s) {
-      g.appendChild(sv('line', { x1: s[0], y1: s[1], x2: s[2], y2: s[3], class: 'via' }));
+    var col = CFG && Array.isArray(CFG.coloresRed) ? CFG.coloresRed : null;   // modo Rodalies: color de línea
+    (S.red || []).forEach(function (s, i) {
+      var l = sv('line', { x1: s[0], y1: s[1], x2: s[2], y2: s[3], class: 'via' });
+      if (col && typeof col[i] === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(col[i])) { l.setAttribute('class', 'via via-linea'); l.style.stroke = col[i]; }
+      g.appendChild(l);
     });
   }
 
@@ -371,11 +385,12 @@
         marcadores[t.n] = c;
         g.appendChild(c);
       }
-      var nv = nivel(t.ret);
+      var nv = nivelTren(t);
       c.setAttribute('data-nivel', nv);
+      if (RODALIES && t.lin) c.setAttribute('data-linea', String(t.lin));
       c.setAttribute('class', 'tren ' + nv + (S.sel === t.n ? ' sel' : '') + (S.conAviso[t.n] ? ' con-aviso' : ''));
       if (S.conAviso[t.n]) c.setAttribute('data-aviso', 'abierto'); else c.removeAttribute('data-aviso');
-      c.setAttribute('aria-label', 'Tren ' + t.n + ', ' + durTxt(t.ret));
+      c.setAttribute('aria-label', (RODALIES && t.lin ? t.lin + ' · ' : '') + 'Tren ' + t.n + ', ' + durTren(t));
       posicionar(c, t, ahora);
     });
     Object.keys(marcadores).forEach(function (n) {
@@ -607,25 +622,48 @@
     $('#ficha-ruta').textContent = nombreEst(t.ori) + ' → ' + nombreEst(t.des);
     var dl = $('#ficha-datos');
     dl.textContent = '';
-    function fila(k, v, cls) {
+    function fila(k, v, cls, testid) {
       var d = el('div', { class: 'fd' + (cls ? ' ' + cls : '') });
       d.appendChild(el('dt', null, k));
-      d.appendChild(el('dd', null, v));
+      var dd = el('dd', testid ? { 'data-testid': testid } : null, v);
+      d.appendChild(dd);
       dl.appendChild(d);
+      return dd;
     }
+    if (RODALIES) { fichaRodalies(t, fila); f.hidden = false; return; }
     fila('Número', t.n);
     fila('Tipo', NOMBRE_PROD[t.p] || (tp ? tp.nombre : '—'));
     fila('Origen', nombreEst(t.ori));
     fila('Destino', nombreEst(t.des));
     fila('Retraso', durTxt(t.ret), 'ret-' + nivel(t.ret));
     if (t.ant != null || t.sig != null) fila('Tramo', nombreEst(t.ant) + ' → ' + nombreEst(t.sig));
-    fila('Velocidad', velocidadTxt(t));
+    fila('Velocidad', velocidadTxt(t), null, 'ficha-velocidad');
     if (t.lleg) {
       fila('Llegada programada', t.lleg);
       fila('Llegada estimada', llegadaEstimada(t), 'ret-' + nivel(t.ret));
     }
     if (t.hs && t.ant !== t.sig) fila('Siguiente estación', nombreEst(t.sig) + ' · ' + t.hs);
     f.hidden = false;
+  }
+
+  // Ficha en modo Rodalies (BR-006 ampliada por BR-027; FR-011)
+  function hhmmssLocal(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  function proximaTxt(t) {
+    if (t.sig == null) return 'Sin dato';
+    return nombreEst(t.sig) + (t.hs ? ' · ' + t.hs : '');
+  }
+  function fichaRodalies(t, fila) {
+    $('#ficha-tipo').textContent = 'Rodalies';
+    $('#ficha-titulo').textContent = 'Tren ' + t.n;
+    $('#ficha-ruta').textContent = t.sig != null ? (t.ant === t.sig ? 'Detenido en ' : 'Hacia ') + nombreEst(t.sig) : 'Próxima estación sin dato';
+    var lin = fila('Línea', t.lin || '—', 'fd-linea', 'ficha-linea');
+    var col = CFG && CFG.coloresLinea && CFG.coloresLinea[t.lin];
+    if (col && /^#[0-9a-fA-F]{3,8}$/.test(col)) lin.style.setProperty('--color-linea', col);
+    fila('Número', t.n);
+    fila('Retraso', durTren(t), 'ret-' + nivelTren(t));
+    fila(t.ant != null && t.ant === t.sig ? 'Estación actual' : 'Próxima estación', proximaTxt(t), 'fd-ancha', 'ficha-proxima');
+    fila('Velocidad', velocidadTxt(t), null, 'ficha-velocidad');
+    if (num(t.ts)) fila('Posición de las', hhmmssLocal(t.ts));
   }
 
   /* ===================== Lista y totales (SK-002) ===================== */
@@ -646,6 +684,15 @@
         class: 'fila ' + nv + (S.sel === t.n ? ' sel' : ''), role: 'button',
         'aria-label': 'Tren ' + t.n + ' a ' + nombreEst(t.des) + ', ' + durTxt(t.ret) });
       var izq = el('div', { class: 'f-izq' });
+      if (RODALIES) {                      // sin destino garantizado (BR-027): línea y próxima estación
+        li.setAttribute('aria-label', (t.lin || 'Rodalies') + ' tren ' + t.n + ', ' + durTxt(t.ret));
+        izq.appendChild(el('span', { class: 'f-dest' }, (t.lin ? t.lin + ' · ' : '') + (t.sig != null ? nombreEst(t.sig) : 'próxima estación sin dato')));
+        izq.appendChild(el('span', { class: 'f-meta' }, 'Tren ' + t.n + (t.hs ? ' · llegada prevista ' + t.hs : '')));
+        li.appendChild(izq);
+        li.appendChild(el('span', { class: 'f-ret' }, '+' + t.ret + ' min'));
+        ol.appendChild(li);
+        continue;
+      }
       izq.appendChild(el('span', { class: 'f-dest' }, nombreEst(t.des)));
       var meta = (NOMBRE_PROD[t.p] || (tp ? tp.nombre : '')) + ' ' + t.n;
       if (t.lleg) meta += ' · ' + t.lleg + ' → ' + llegadaEstimada(t);
@@ -823,11 +870,34 @@
 
   // SK-005 sobre cada instantánea válida (o consulta fallida, s = null). Nunca toca S.trenes,
   // filtros ni lista (INV-007): solo lee la instantánea y sustituye el estado del vigilante.
+  // BR-030: en modo Rodalies, umbrales de distancia en km convertidos al plano con `escalaKm`.
+  function umbralesVig() {
+    if (!(CFG && CFG.umbralesKm && num(CFG.escalaKm) && CFG.escalaKm > 0)) return undefined;
+    var u = { escalaKm: CFG.escalaKm };
+    if (num(CFG.umbralesKm.distEstacion)) u.distEstacion = CFG.umbralesKm.distEstacion * CFG.escalaKm;
+    if (num(CFG.umbralesKm.velSalto)) u.velSalto = CFG.umbralesKm.velSalto * CFG.escalaKm;
+    return u;
+  }
+  function distTxt(u) {
+    var e = CFG && num(CFG.escalaKm) && CFG.escalaKm > 0 ? CFG.escalaKm : null;
+    if (e && CFG.umbralesKm) return (u / e).toFixed(2).replace('.', ',') + ' km';
+    return Math.round(u) + ' u';
+  }
+  function pintarUmbrales() {
+    var U = V.UMBRALES;                      // POL-007
+    var k = CFG && CFG.umbralesKm;
+    var dist = k ? String(k.distEstacion).replace('.', ',') + ' km' : U.distEstacion + ' u';
+    var salto = k ? String(k.velSalto).replace('.', ',') + ' km/s' : U.velSalto + ' u/s';
+    $('#vig-umbrales').textContent = 'Umbrales: parado < ' + U.kmhParado + ' km/h durante ≥ ' + U.segParado + ' s a más de ' +
+      dist + ' de una estación · salto > ' + salto + ' · posición congelada > ' + U.segCongelado +
+      ' s · fuente sin datos frescos > ' + U.segFuente + ' s.';
+  }
+
   function vigilar(s) {
     if (!V) return;
     try {
       var r = V.evaluar(S.vig.historial, S.vig.registro, s, relojServidor(),
-        { ahoraNavegador: Date.now(), falloConsulta: !s });
+        { ahoraNavegador: Date.now(), falloConsulta: !s, umbrales: umbralesVig() });
       S.vig.historial = r.historial;
       var c = r.cambios;
       var hubo = c.abiertos.length || c.actualizados.length || c.resueltos.length;
@@ -860,7 +930,7 @@
     var partes = [V.formato.hhmmss(Date.parse(e.hora))];
     partes.push(e.kmh == null ? 'sin velocidad informada' : Math.round(e.kmh) + ' km/h');
     if (e.x != null && e.y != null) partes.push('x ' + Math.round(e.x) + ', y ' + Math.round(e.y));
-    if (e.distEstacion != null) partes.push(Math.round(e.distEstacion) + ' u de ' + e.estacion);
+    if (e.distEstacion != null) partes.push(distTxt(e.distEstacion) + ' de ' + e.estacion);
     return partes.join(' · ');
   }
 
@@ -986,7 +1056,7 @@
 
   function exportarRegistro() {             // OP-005
     try {
-      var datos = V.exportar(S.vig.registro, Date.now());
+      var datos = V.exportar(S.vig.registro, Date.now(), umbralesVig());
       var texto = JSON.stringify(datos, null, 2);
       var blob = new Blob([texto], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -1012,10 +1082,7 @@
     }
     S.vig.historial = V.historialVacio();
     S.vig.registro = cargarRegistro();
-    var U = V.UMBRALES;                      // POL-007
-    $('#vig-umbrales').textContent = 'Umbrales: parado < ' + U.kmhParado + ' km/h durante ≥ ' + U.segParado + ' s a más de ' +
-      U.distEstacion + ' u de una estación · salto > ' + U.velSalto + ' u/s · posición congelada > ' + U.segCongelado +
-      ' s · fuente sin datos frescos > ' + U.segFuente + ' s.';
+    pintarUmbrales();
     var op = tid('operador');
     op.value = leer('operador') || '';
     op.addEventListener('input', function () { guardar('operador', op.value); });
