@@ -1,0 +1,1 @@
+Lee [AGENTS.md](AGENTS.md) y la constitución en `.specify/memory/constitution.md` antes de cualquier cambio. Usa las skills `/speckit-*` para el paquete de cada cambio y carga solo las capas `.spectra/` que cite.

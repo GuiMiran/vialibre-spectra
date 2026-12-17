@@ -1,0 +1,54 @@
+name: INV-SDD-001
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  orden-y-trazas:
+    name: INV-SDD-001 orden y trazas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Comprobar paquetes Spec Kit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Se usa la copia de la rama base si existe, para que un cambio no relaje sus propias reglas
+          if git show "$BASE:harness/check_change.py" > "$RUNNER_TEMP/check.py" 2>/dev/null; then
+            python3 -I "$RUNNER_TEMP/check.py" "$BASE" "$HEAD_SHA"
+          else
+            python3 -I harness/check_change.py "$BASE" "$HEAD_SHA"
+          fi
+  aceptacion:
+    name: Pruebas de aceptación independientes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          pip install pytest==8.3.4 playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Fase 1 · AC-001..AC-011
+        run: python ensayo/evaluator/run_eval.py --candidate app --out resultados/fase1
+      - name: Fase 2 · AC-012..AC-016 + regresión
+        run: python ensayo/evaluator2/run_eval.py --candidate app --out resultados/fase2
+      - name: Fase 3 · Rodalies
+        if: hashFiles('ensayo/evaluator3/run_eval.py') != ''
+        run: python ensayo/evaluator3/run_eval.py --candidate app --out resultados/fase3
+      - name: Comprobar que no hay fallos
+        run: |
+          cat resultados/*/results.md >> "$GITHUB_STEP_SUMMARY"
+          ! grep -h -E '\*\*(falla|sin evidencia)\*\*' resultados/*/results.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-aceptacion
+          path: resultados/
