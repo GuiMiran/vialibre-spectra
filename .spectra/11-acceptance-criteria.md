@@ -44,8 +44,8 @@ Traza · US-001, BR-006, BR-010, INV-004, EVT-005, SK-003
 
 Traza · US-003, BR-005, INV-003, SK-001
 
-- **Dado** fuente operativa y marca válida.
-- **Cuando** la edad del dato cambia de 180 a 181 s y se vuelve a pintar.
+- **Dado** fuente operativa y `hora` válida, con el reloj del navegador controlado.
+- **Cuando** la edad (reloj del navegador − `hora`) cambia de 180 a 181 s y se vuelve a pintar.
 - **Entonces** la primera vista muestra en vivo y la segunda identifica los últimos datos como antiguos.
 
 ### AC-007: Extrapolación
@@ -77,7 +77,7 @@ Traza · US-003, BR-005, EVT-003
 Traza · US-002, BR-003, BR-009
 
 - **Dado** 13 llegadas retrasadas en una zona.
-- **Cuando** se abre en móvil y escritorio y después se expande.
+- **Cuando** se abre con ancho 760 px y 1280 px y después se expande.
 - **Entonces** se ven primero 6 y 12 respectivamente, y 13 al expandir. Con una instantánea separada de retrasos 0 y 10 se muestra 10 como indicador central.
 
 ### AC-011: Ensayo independiente

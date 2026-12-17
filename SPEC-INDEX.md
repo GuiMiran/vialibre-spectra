@@ -1,6 +1,6 @@
 # Vía libre · SPEC-INDEX
 
-Versión 0.1 · especificación de reconstrucción funcional basada en el frontend aportado.
+Versión 0.2 · especificación de reconstrucción funcional basada en el frontend aportado.
 
 - [00-vision](.spectra/00-vision.md)
 - [01-glossary](.spectra/01-glossary.md)
@@ -16,4 +16,4 @@ Versión 0.1 · especificación de reconstrucción funcional basada en el fronte
 - [11-acceptance-criteria](.spectra/11-acceptance-criteria.md)
 - [12-trace](.spectra/12-trace.md)
 
-Descomprime el paquete en la raíz del proyecto consumidor y ejecuta `spectra validate`. Para el ensayo, entrega las capas 00–11 y conserva los casos reservados aparte. Usa la capa 12 para registrar evidencia y brechas. Referencia de formato: [Spectra](https://github.com/GuiMiran/spectra).
+Clona el repositorio y ejecuta `spectra validate`. Para el ensayo, entrega las capas 00–11 y conserva los casos reservados aparte. Usa la capa 12 para registrar evidencia y brechas. Referencia de formato: [Spectra](https://github.com/GuiMiran/spectra).

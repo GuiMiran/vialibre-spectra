@@ -1,0 +1,99 @@
+{
+ "ac": "AC-005",
+ "descripcion": "Tren 05155 con llegada 23:55, retraso 15 y velocidad 3 km/h",
+ "t0": "2027-03-08T09:00:00.000Z",
+ "t0_ms": 1804496400000,
+ "estados": [
+  {
+   "trenes": [
+    {
+     "n": "05155",
+     "p": 2,
+     "x": 610,
+     "y": 330,
+     "ret": 15,
+     "ori": "17000",
+     "des": "27100",
+     "ant": "17000",
+     "sig": "27200",
+     "lleg": "23:55",
+     "kmh": 3,
+     "acc": 0
+    },
+    {
+     "n": "05006",
+     "p": 2,
+     "x": 250,
+     "y": 650,
+     "ret": 6,
+     "ori": "51000",
+     "des": "17000",
+     "ant": "51000",
+     "sig": "17000",
+     "lleg": "12:30",
+     "kmh": 120,
+     "acc": 0
+    }
+   ],
+   "est": {
+    "17000": {
+     "n": "Madrid Sintética Central",
+     "prov": "Madrid",
+     "x": 470,
+     "y": 430
+    },
+    "27100": {
+     "n": "Girona Pirineu",
+     "prov": "Girona",
+     "x": 870,
+     "y": 190
+    },
+    "27200": {
+     "n": "Barcelona Nord Sintètica",
+     "prov": "Barcelona",
+     "x": 830,
+     "y": 260
+    },
+    "37000": {
+     "n": "Valladolid Campo Sintético",
+     "prov": "Valladolid",
+     "x": 400,
+     "y": 300
+    },
+    "51000": {
+     "n": "Sevilla Sintética",
+     "prov": "Sevilla",
+     "x": 320,
+     "y": 710
+    },
+    "88888": {
+     "n": "Apeadero sin provincia",
+     "x": 610,
+     "y": 610
+    }
+   },
+   "fuentes": {
+    "renfe": {
+     "ok": true,
+     "hora": "2027-03-08T08:59:50.000Z"
+    }
+   },
+   "red": "r1",
+   "flotaHora": "2027-03-08T08:59:50.000Z",
+   "sinPosicion": 2,
+   "generado": "2027-03-08T09:00:00.000Z"
+  }
+ ],
+ "esperado": {
+  "tren": "05155",
+  "centro": [
+   610,
+   330
+  ],
+  "textos": [
+   "23:55",
+   "00:10",
+   "Parado"
+  ]
+ }
+}
