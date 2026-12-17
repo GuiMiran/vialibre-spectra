@@ -64,6 +64,19 @@ Con SPECTRA instalado, ejecutar desde la raíz del repositorio.
 spectra validate
 ```
 
+## Desarrollo local
+
+La aplicación no necesita instalar dependencias para ejecutarse. Desde la raíz:
+
+```bash
+node app/dev-server.js
+```
+
+La vista base queda en `http://localhost:8080/` y Rodalies en
+`http://localhost:8080/rodalies/index.html`. El servidor encuentra por defecto
+los fixtures de `ensayo/fixtures` y sirve un proxy local restringido para los
+feeds del relé. `FIXTURES`, `RELE` y `PORT` permiten sobrescribir esos valores.
+
 Las 13 capas pasaron la comprobación estructural de presencia, unicidad de identificadores y referencias cruzadas. Los once criterios siguen pendientes de ejecución contra una implementación candidata. La conformidad funcional requiere evidencia de ejecución.
 
 ## Procedencia y brechas

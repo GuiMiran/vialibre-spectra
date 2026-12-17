@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Servidor de desarrollo de Vía libre (sin dependencias).
- * Sirve candidate/ y simula /api/base, /api/red y /api/estado con los fixtures de ../fixtures,
+ * Sirve app/ y simula /api/base, /api/red y /api/estado con los fixtures de ../ensayo/fixtures,
  * reescribiendo las marcas temporales al momento actual para que la app se vea «En vivo».
  *
  * Uso:  PORT=8080 ESCENARIO=vivo node dev-server.js
@@ -19,7 +19,9 @@ const path = require('path');
 
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const RAIZ = __dirname;
-const FIX = process.env.FIXTURES || path.join(__dirname, '..', 'fixtures');
+const FIX = process.env.FIXTURES || path.join(__dirname, '..', 'ensayo', 'fixtures');
+const RELE = String(process.env.RELE || 'https://vialibre-rele.guidomirandamercado.workers.dev').replace(/\/+$/, '');
+const RUTAS_RELE = new Set(['/posiciones', '/retrasos', '/avisos']);
 let escenario = process.env.ESCENARIO || 'vivo';
 const CICLO = ['vivo', 'vivo', 'r2', 'r2', 'caida', 'fallo', 'vivo'];
 let paso = 0;
@@ -92,6 +94,20 @@ function enviar(res, code, cuerpo, tipo) {
   res.end(cuerpo);
 }
 
+async function rele(res, ruta) {
+  if (!RUTAS_RELE.has(ruta)) return enviar(res, 404, JSON.stringify({ error: 'Ruta de relé desconocida' }));
+  try {
+    const upstream = await fetch(RELE + ruta, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!upstream.ok) return enviar(res, 502, JSON.stringify({ error: 'El relé respondió ' + upstream.status }));
+    enviar(res, 200, Buffer.from(await upstream.arrayBuffer()), 'application/json; charset=utf-8');
+  } catch (err) {
+    enviar(res, 502, JSON.stringify({ error: String(err && err.message || err) }));
+  }
+}
+
 function estado(res) {
   let e = escenario;
   if (e === 'ciclo') { e = CICLO[paso % CICLO.length]; paso++; }
@@ -115,6 +131,7 @@ const servidor = http.createServer((req, res) => {
       return enviar(res, 200, fs.readFileSync(f, 'utf8'));
     }
     if (p === '/api/estado') return estado(res);
+    if (p.startsWith('/rele/')) return rele(res, p.slice('/rele'.length));
     if (p === '/__escenario') {
       const e = url.searchParams.get('e');
       if (e) { escenario = e; paso = 0; vig = null; }
