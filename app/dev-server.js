@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Servidor de desarrollo de Vía libre (sin dependencias).
- * Sirve candidate/ y simula /api/base, /api/red y /api/estado con los fixtures de ../fixtures,
+ * Sirve app/ y simula /api/base, /api/red y /api/estado con los fixtures de ../ensayo/fixtures,
  * reescribiendo las marcas temporales al momento actual para que la app se vea «En vivo».
  *
  * Uso:  PORT=8080 ESCENARIO=vivo node dev-server.js
@@ -19,7 +19,10 @@ const path = require('path');
 
 const PORT = parseInt(process.env.PORT || '8080', 10);
 const RAIZ = __dirname;
-const FIX = process.env.FIXTURES || path.join(__dirname, '..', 'fixtures');
+const FIX = process.env.FIXTURES || path.join(__dirname, '..', 'ensayo', 'fixtures');
+const GEO_FILE = path.join(__dirname, '..', 'ensayo', 'demo', 'sim-geo.js');
+const RELE = String(process.env.RELE || 'https://vialibre-rele.guidomirandamercado.workers.dev').replace(/\/+$/, '');
+const RUTAS_RELE = new Set(['/posiciones', '/retrasos', '/avisos']);
 let escenario = process.env.ESCENARIO || 'vivo';
 const CICLO = ['vivo', 'vivo', 'r2', 'r2', 'caida', 'fallo', 'vivo'];
 let paso = 0;
@@ -36,6 +39,63 @@ const TIPOS = {
 
 function leerFixture(nombre) {
   return JSON.parse(fs.readFileSync(path.join(FIX, nombre), 'utf8'));
+}
+
+function leerGeografia() {
+  const fuente = fs.readFileSync(GEO_FILE, 'utf8');
+  const json = fuente.replace(/^window\.SIM_GEO=/, '').replace(/;\s*$/, '');
+  return JSON.parse(json);
+}
+
+function redRealista(geo) {
+  const porClave = {};
+  Object.values(geo.est || {}).forEach((e) => { if (e && e.k) porClave[e.k] = e; });
+  const corredores = [
+    ['MAD','CRE','PTL','COR','SVQ'], ['MAD','CRE','PTL','COR','ANT','AGP'],
+    ['MAD','GUA','CAL','ZAZ','LEI','TGC','BCN'], ['BCN','GRO','FIG'],
+    ['MAD','CUE','VLC'], ['MAD','CUE','ALB','ALC'], ['MAD','CUE','ALB','MUR'],
+    ['CHA','SEG','VLL','PAL','LEO','OVI','GIJ'], ['CHA','SEG','ZAM','OUR','SCQ','LCG'],
+    ['CHA','SEG','ZAM','OUR','PON','VGO'], ['CHA','SEG','VLL','BUR','VIT','BIO'],
+    ['CHA','VLL','BUR','VIT','SSE'], ['CHA','VLL','PAL','SDR'],
+    ['BCN','TGC','CAS','VLC','ALC'], ['BCN','LEI','ZAZ','LOG','VIT','BIO'],
+    ['ZAZ','PNA'], ['MAD','COR','ANT','GRX'], ['MAD','TOL'],
+    ['CHA','AVI','SAL'], ['SVQ','CAD'], ['SVQ','HUV'], ['SVQ','ANT','GRX','ALM'],
+    ['MAD','CAC','MER','BJZ'], ['LCG','SCQ','PON','VGO'], ['ZAZ','HUE'],
+    ['VLC','TER','ZAZ'], ['COR','JAE']
+  ];
+  const segmentos = [];
+  corredores.forEach((corredor) => {
+    for (let i = 1; i < corredor.length; i++) {
+      const a = porClave[corredor[i - 1]], b = porClave[corredor[i]];
+      if (a && b) segmentos.push([a.x, a.y, b.x, b.y]);
+    }
+  });
+  return segmentos;
+}
+
+function ajustarEstadoAlMapa(est, red) {
+  if (!est || !Array.isArray(est.trenes)) return est;
+  est.est = {};
+  const geo = leerGeografia();
+  Object.entries(geo.est || {}).forEach(([codigo, station]) => {
+    if (!station || !Number.isFinite(station.x) || !Number.isFinite(station.y)) return;
+    est.est[codigo] = { n: station.n, prov: station.prov, x: station.x, y: station.y };
+  });
+  est.trenes.forEach((tren) => {
+    if (!Number.isFinite(tren.x) || !Number.isFinite(tren.y)) return;
+    let mejor = null;
+    red.forEach((segmento) => {
+      const ax = segmento[0], ay = segmento[1], bx = segmento[2], by = segmento[3];
+      const dx = bx - ax, dy = by - ay;
+      const longitud2 = dx * dx + dy * dy;
+      const factor = longitud2 ? Math.max(0, Math.min(1, ((tren.x - ax) * dx + (tren.y - ay) * dy) / longitud2)) : 0;
+      const x = ax + dx * factor, y = ay + dy * factor;
+      const distancia = Math.hypot(tren.x - x, tren.y - y);
+      if (!mejor || distancia < mejor.distancia) mejor = { x, y, distancia };
+    });
+    if (mejor) { tren.x = Math.round(mejor.x * 10) / 10; tren.y = Math.round(mejor.y * 10) / 10; }
+  });
+  return est;
 }
 
 // Desplaza todas las marcas para que `generado` = ahora, conservando las antigüedades relativas.
@@ -92,6 +152,20 @@ function enviar(res, code, cuerpo, tipo) {
   res.end(cuerpo);
 }
 
+async function rele(res, ruta) {
+  if (!RUTAS_RELE.has(ruta)) return enviar(res, 404, JSON.stringify({ error: 'Ruta de relé desconocida' }));
+  try {
+    const upstream = await fetch(RELE + ruta, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!upstream.ok) return enviar(res, 502, JSON.stringify({ error: 'El relé respondió ' + upstream.status }));
+    enviar(res, 200, Buffer.from(await upstream.arrayBuffer()), 'application/json; charset=utf-8');
+  } catch (err) {
+    enviar(res, 502, JSON.stringify({ error: String(err && err.message || err) }));
+  }
+}
+
 function estado(res) {
   let e = escenario;
   if (e === 'ciclo') { e = CICLO[paso % CICLO.length]; paso++; }
@@ -99,6 +173,9 @@ function estado(res) {
   if (e === 'vigilancia') { const ev = estadoVigilancia(); ultimaRed = String(ev.red); return enviar(res, 200, JSON.stringify(ev)); }
   const fichero = { vivo: 'estado-vivo.json', r2: 'estado-r2.json', caida: 'estado-caida.json', antiguo: 'estado-antiguo.json' }[e] || 'estado-vivo.json';
   const est = rejuvenecer(leerFixture(fichero));
+  est.trenes.forEach((t) => { delete t.vx; delete t.vy; });
+  const geo = leerGeografia();
+  ajustarEstadoAlMapa(est, redRealista(geo));
   if (est.red) ultimaRed = String(est.red);
   enviar(res, 200, JSON.stringify(est));
 }
@@ -107,14 +184,23 @@ const servidor = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/base') return enviar(res, 200, JSON.stringify(leerFixture('base.json')));
+    if (p === '/api/base') {
+      const geo = leerGeografia();
+      return enviar(res, 200, JSON.stringify({ land: geo.land, corr: [], principales: geo.principales }));
+    }
     if (p === '/api/red') {
-      const v = (url.searchParams.get('v') || ultimaRed).replace(/[^a-z0-9]/gi, '');
-      const f = path.join(FIX, 'red-' + v + '.json');
-      if (!fs.existsSync(f)) return enviar(res, 404, JSON.stringify({ error: 'versión desconocida' }));
-      return enviar(res, 200, fs.readFileSync(f, 'utf8'));
+      const geo = leerGeografia();
+      return enviar(res, 200, JSON.stringify(redRealista(geo)));
     }
     if (p === '/api/estado') return estado(res);
+    if (p.startsWith('/rele/')) return rele(res, p.slice('/rele'.length));
+    if (p === '/rodalies') {
+      res.writeHead(302, { Location: '/rodalies/' });
+      return res.end();
+    }
+    if (p === '/rodalies/') {
+      return enviar(res, 200, fs.readFileSync(path.join(RAIZ, 'rodalies', 'index.html')), 'text/html; charset=utf-8');
+    }
     if (p === '/__escenario') {
       const e = url.searchParams.get('e');
       if (e) { escenario = e; paso = 0; vig = null; }

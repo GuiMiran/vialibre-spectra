@@ -219,7 +219,8 @@
 
   var CFG = raiz.VIALIBRE_CONFIG = raiz.VIALIBRE_CONFIG || {};
   CFG.modo = 'rodalies';                                                  // BR-029
-  if (!CFG.rele) CFG.rele = 'https://vialibre-rele.guidomirandamercado.workers.dev';   // FR-014
+  var hostLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!CFG.rele) CFG.rele = hostLocal ? location.origin + '/rele' : 'https://vialibre-rele.guidomirandamercado.workers.dev';   // FR-014 / FR-017
   CFG.rele = String(CFG.rele).replace(/\/+$/, '');
   if (!CFG.textoVivo) CFG.textoVivo = 'En vivo · Renfe Rodalies, datos de las ';   // BR-028
   if (!CFG.textoAntiguo) CFG.textoAntiguo = 'Renfe no responde. Últimos datos de las ';
