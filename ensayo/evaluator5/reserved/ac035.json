@@ -1,0 +1,91 @@
+{
+  "descripcion": "Etiqueta real R4-77528-PLATF.(1) con tripId 5151V77528R4 y delay publicado de 600 s.",
+  "t0": "2026-12-18T12:40:00Z",
+  "t0_ms": 1797597600000,
+  "t0_madrid": "2026-12-18T13:40:00+01:00",
+  "fecha_servicio": "20261218",
+  "medianoche_madrid": "2026-12-17T23:00:00Z",
+  "proyeccion": {
+    "tipo": "mercator",
+    "escala": 14993.826813824811,
+    "traslacion": [
+      24.317636074069355,
+      12438.06592577103
+    ]
+  },
+  "turnos": [
+    {
+      "posiciones": {
+        "header": {
+          "gtfsRealtimeVersion": "2.0",
+          "incrementality": "FULL_DATASET",
+          "timestamp": 1797597585
+        },
+        "entity": [
+          {
+            "id": "VP_R4-77528-PLATF.(1)",
+            "vehicle": {
+              "trip": {
+                "tripId": "5151V77528R4"
+              },
+              "currentStatus": "IN_TRANSIT_TO",
+              "timestamp": 1797597580,
+              "stopId": "78700",
+              "vehicle": {
+                "id": "77528",
+                "label": "R4-77528-PLATF.(1)"
+              },
+              "position": {
+                "latitude": 41.567614,
+                "longitude": 2.039738
+              }
+            }
+          }
+        ]
+      },
+      "retrasos": {
+        "header": {
+          "gtfsRealtimeVersion": "2.0",
+          "incrementality": "FULL_DATASET",
+          "timestamp": 1797597585
+        },
+        "entity": [
+          {
+            "id": "TU_5151V77528R4",
+            "tripUpdate": {
+              "trip": {
+                "tripId": "5151V77528R4"
+              },
+              "stopTimeUpdate": [
+                {
+                  "stopId": "78700",
+                  "arrival": {
+                    "time": 1797597600,
+                    "delay": 600
+                  }
+                }
+              ],
+              "delay": 600
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "horario": {
+    "fecha": "20261218",
+    "generado": "2026-12-18T03:12:00+01:00",
+    "fuente": "Renfe · Horarios cercanías (GTFS) · sintético evaluator5",
+    "viajes": {
+      "5151V77528R4": {
+        "78700": 48600
+      }
+    }
+  },
+  "esperado": {
+    "tren": "77528",
+    "texto": "+10 min",
+    "etiqueta": "R4-77528-PLATF.(1)",
+    "prohibido": "PLATF"
+  }
+}
