@@ -49,3 +49,9 @@ La página de Rodalies es `app/rodalies/index.html`. Lee el relé en la URL de `
 | `marcador` | Además `data-ret-estimado="true"` cuando el retraso es estimado |
 
 El horario se lee de `VIALIBRE_CONFIG.horario` (por defecto la URL de raw.githubusercontent.com de BR-032); las pruebas pueden interceptarla con `page.route`.
+
+## Ampliación paquete 011 · coherencia
+| testid | Qué es |
+|---|---|
+| `marcador` | Además `data-ret-incoherente="true"` cuando el retraso es incoherente (BR-038/BR-039) |
+| `incoherentes` | Texto «N con dato incoherente»; oculto o vacío si N = 0 |
