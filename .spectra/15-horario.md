@@ -24,3 +24,8 @@
 
 ## Criterios
 `specs/010-retrasos-rodalies/spec.md`: AC-031..AC-036.
+
+## Ampliación paquete 011 · coherencia
+- BR-038: Un retraso estimado es incoherente si la llegada prevista supera en más de 120 min la última llegada programada del viaje en el horario del día.
+- BR-039: Cualquier retraso, estimado o publicado, mayor de 240 min o menor de −30 min es incoherente. Un tren con retraso incoherente no lleva `ret`, lleva `retIncoherente: true`, se pinta en nivel `desconocido`, su ficha dice «dato incoherente del feed» y la página muestra «N con dato incoherente».
+- INV-015: Ningún retraso incoherente aparece en la lista de llegadas, en el total de retrasos ni en el indicador central.

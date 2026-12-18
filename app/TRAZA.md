@@ -175,3 +175,19 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - Pruebas unitarias desechables en Node de `adaptar` con GTFS-RT y horario sintéticos: AC-031 (+18, estimado), AC-032 (`delay` 300 → +5, sin estimado), AC-033 (sin horario, otra fecha, sin viaje, sin parada), AC-034 (−90 s → −1), AC-035 (`77528`), medianoche en días de cambio de hora.
 - Regresión de caja negra: `ensayo/evaluator3` pasa=23, `ensayo/evaluator4` pasa=3.
 - Playwright con relé y horario interceptados: ficha con «estimado con el horario oficial», marcador `data-ret-estimado="true"`, «Horario del AAAA-MM-DD», sin errores de consola con horario válido.
+
+## Paquete 011 — Retrasos incoherentes (15-horario.md)
+
+| Requisito / regla | Implementación |
+|---|---|
+| Constantes | `rodalies/adaptador.js`: tabla única `COHERENCIA` = { `margenFinViajeMin`: 120, `retrasoMaxMin`: 240, `adelantoMaxMin`: −30 }, exportada en la API de Node. |
+| FR-046 · BR-038 | `rodalies/adaptador.js`: `estimar(tu, horario, medianoche)` → `{min, incoherente}` con la última llegada programada del viaje (máximo de sus paradas, DUDAS P11-01); `retrasoEstimado` la envuelve y conserva su resultado. |
+| FR-047 · BR-039 | `rodalies/adaptador.js`: `fueraDeTope(min)`, aplicado en `adaptar` al `delay` publicado y al estimado (DUDAS P11-02, P11-03). |
+| FR-048 · INV-015 | `rodalies/adaptador.js` (`adaptar`): `t.retIncoherente = true` sin `ret`. `app.js`: `incoherente(t)` y `sinRet(t)` incluye `retIncoherente`, así quedan fuera `filasLlegadas`, `totales` (`total-retrasos`, `mediana`) y el nivel es `desconocido` (DUDAS P11-04). |
+| FR-049 · BR-039 | `app.js`: `durTren` → «dato incoherente del feed» (ficha y `aria-label`); `pintarTrenes` → `data-ret-incoherente="true"` y recuento; `pintarIncoherentes(n)` → `[data-testid=incoherentes]` «N con dato incoherente», `hidden` si N = 0. `rodalies/index.html`: elemento `incoherentes` junto a `horario-dia`. `rodalies/rodalies.css`: `.incoherentes`. |
+| BR-029 | Sin cambios en el modo base: todo depende de `RODALIES`; `incoherentes` solo existe en `rodalies/index.html`. |
+
+### Comprobaciones del constructor (orientativas, no cuentan como evidencia)
+- Pruebas unitarias desechables en Node: AC-037 (viaje 06:52–08:11, llegada 14:13 → `retIncoherente`, sin `ret`), AC-038 (+100 coherente, estimado), AC-039 (estimado +241, publicado +241 y −31 incoherentes; +240 y −30 coherentes), bordes de +120 min exactos y +1 s, sin horario sigue `retDesconocido`.
+- Regresión de caja negra: `ensayo/evaluator5` pasa=32, falla=0, sin_evidencia=4.
+- Playwright con relé y horario interceptados: marcadores incoherentes en `desconocido` con `data-ret-incoherente="true"`, «2 con dato incoherente», lista y `total-retrasos` sin ellos, ficha «dato incoherente del feed»; con N = 0 el contador queda oculto; sin errores de consola.

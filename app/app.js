@@ -112,10 +112,15 @@
     return 'normal';
   }
 
-  // BR-024 / BR-029: nivel `desconocido` solo en modo Rodalies
-  function sinRet(t) { return RODALIES && !!t.retDesconocido; }
+  // BR-024 / BR-029: nivel `desconocido` solo en modo Rodalies.
+  // BR-039 / FR-048 / INV-015: un retraso incoherente se trata como desconocido.
+  function incoherente(t) { return RODALIES && !!t.retIncoherente; }
+  function sinRet(t) { return RODALIES && (!!t.retDesconocido || !!t.retIncoherente); }
   function nivelTren(t) { return sinRet(t) ? 'desconocido' : nivel(t.ret); }
-  function durTren(t) { return sinRet(t) ? 'sin dato de retraso' : durTxt(t.ret); }
+  function durTren(t) {
+    if (incoherente(t)) return 'dato incoherente del feed';   // FR-049
+    return sinRet(t) ? 'sin dato de retraso' : durTxt(t.ret);
+  }
 
   // BR-002
   function durTxt(ret) {
@@ -248,6 +253,15 @@
     h.title = !fecha ? 'Sin horario oficial del día: los trenes sin retraso publicado quedan sin dato.'
       : (S.snap.horarioValido ? 'Horario oficial de Renfe del día: se usa para estimar el retraso cuando Renfe no lo publica.'
         : 'El horario cargado no es de hoy: no se usa para estimar retrasos.');
+  }
+
+  // BR-039 / FR-049 (solo modo Rodalies): recuento de trenes pintados con dato incoherente
+  function pintarIncoherentes(n) {
+    var e = tid('incoherentes');
+    if (!e) return;
+    var txt = n > 0 ? n + ' con dato incoherente' : '';
+    if (e.textContent !== txt) e.textContent = txt;
+    e.hidden = !(n > 0);
   }
 
   /* ===================== Red (OP-001, OP-002, BR-001, POL-005) ===================== */
@@ -390,6 +404,7 @@
     var g = $('#capa-trenes');
     var visibles = {};
     var ahora = relojServidor();
+    var nIncoherentes = 0;
     S.trenes.forEach(function (t) {
       if (!esActivo(t) || !num(t.x) || !num(t.y)) return;   // BR-004: desconocidos fuera
       visibles[t.n] = true;
@@ -404,6 +419,8 @@
       if (RODALIES && t.lin) c.setAttribute('data-linea', String(t.lin));
       if (RODALIES && t.retEstimado && !sinRet(t)) c.setAttribute('data-ret-estimado', 'true');   // FR-045
       else c.removeAttribute('data-ret-estimado');
+      if (incoherente(t)) { c.setAttribute('data-ret-incoherente', 'true'); nIncoherentes++; }   // BR-039
+      else c.removeAttribute('data-ret-incoherente');
       c.setAttribute('class', 'tren ' + nv + (S.sel === t.n ? ' sel' : '') + (S.conAviso[t.n] ? ' con-aviso' : ''));
       if (S.conAviso[t.n]) c.setAttribute('data-aviso', 'abierto'); else c.removeAttribute('data-aviso');
       c.setAttribute('aria-label', (RODALIES && t.lin ? t.lin + ' · ' : '') + 'Tren ' + t.n + ', ' + durTren(t));
@@ -414,6 +431,7 @@
     });
     // el seleccionado encima
     if (S.sel && marcadores[S.sel]) g.appendChild(marcadores[S.sel]);
+    if (RODALIES) pintarIncoherentes(nIncoherentes);
     escalar();
   }
 

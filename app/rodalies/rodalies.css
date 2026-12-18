@@ -72,7 +72,10 @@ h1 { display: flex; align-items: center; gap: 8px; }
 .horario-dia { margin: 0; padding: 0 12px; font-size: 11.5px; color: #9FB2C3; white-space: nowrap; }
 .horario-dia[data-horario="no-disponible"], .horario-dia[data-horario="otro-dia"] { color: var(--naranja, #FF8A3D); }
 .fd-fuente dd { font-size: 12px; color: #9FB2C3; font-style: italic; }
+/* Paquete 011: recuento de retrasos incoherentes (FR-049) */
+.incoherentes { margin: 0; padding: 0 12px; font-size: 11.5px; color: #9FB2C3; white-space: nowrap; }
+.incoherentes[hidden] { display: none; }
 @media (max-width: 760px) {
   .estado-datos { align-items: flex-start; }
-  .horario-dia { white-space: normal; padding: 0 4px; }
+  .horario-dia, .incoherentes { white-space: normal; padding: 0 4px; }
 }
