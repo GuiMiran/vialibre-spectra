@@ -35,10 +35,23 @@ h1 { display: flex; align-items: center; gap: 8px; }
   position: absolute; left: 14px; top: 56px; margin: 0; padding: 0; list-style: none;
   display: flex; flex-wrap: wrap; gap: 5px; max-width: min(360px, calc(100% - 90px));
 }
-.lineas-leyenda li {
-  font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; color: #fff;
+.lineas-leyenda button {
+  appearance: none; border: 1px solid transparent; cursor: pointer;
+  font: inherit; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; color: #fff;
   text-shadow: 0 0 2px rgba(0, 0, 0, .9), 0 0 1px rgba(0, 0, 0, .9);
   background: var(--color-linea, var(--panel-2)); box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.lineas-leyenda button:hover { filter: brightness(1.18); transform: translateY(-1px); }
+.lineas-leyenda button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.lineas-leyenda button.activa {
+  border-color: #fff; box-shadow: 0 0 0 2px var(--color-linea, var(--acento)), 0 3px 10px rgba(0, 0, 0, .5);
+}
+
+#capa-ruta .ruta-linea-activa {
+  fill: none; stroke: var(--acento); stroke-width: calc(var(--k, 1) * 8);
+  stroke-linecap: round; stroke-linejoin: round; opacity: .98;
+  paint-order: stroke; filter: drop-shadow(0 0 5px rgba(255,255,255,.55));
+  pointer-events: none;
 }
 
 /* Atribución BR-031: visible siempre (INV-012) */

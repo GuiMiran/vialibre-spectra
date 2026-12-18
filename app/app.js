@@ -192,15 +192,30 @@
 
   function relojServidor() { return Date.now() + S.desfase; }
 
+  function proyectarSobreRed(x, y) {
+    if (!S.red || !S.red.length) return { x: x, y: y };
+    var mejor = null;
+    S.red.forEach(function (s) {
+      var ax = s[0], ay = s[1], bx = s[2], by = s[3];
+      var dx = bx - ax, dy = by - ay;
+      var longitud2 = dx * dx + dy * dy;
+      var k = longitud2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / longitud2)) : 0;
+      var px = ax + dx * k, py = ay + dy * k;
+      var d = Math.hypot(x - px, y - py);
+      if (!mejor || d < mejor.d) mejor = { x: px, y: py, d: d };
+    });
+    return mejor ? { x: mejor.x, y: mejor.y } : { x: x, y: y };
+  }
+
   function objetivo(t, ahoraServidor) {
     var x = t.x, y = t.y;
-    if (S.reducido) return { x: x, y: y };                       // POL-004
+    if (S.reducido) return proyectarSobreRed(x, y);              // POL-004
     var vx = num(t.vx) ? t.vx : 0, vy = num(t.vy) ? t.vy : 0;
-    if ((vx === 0 && vy === 0) || !num(t.ts)) return { x: x, y: y };
+    if ((vx === 0 && vy === 0) || !num(t.ts)) return proyectarSobreRed(x, y);
     var dt = (ahoraServidor - t.ts) / 1000;
     if (!(dt > 0)) dt = 0;                                       // INV-002
     if (dt > DT_MAX_S) dt = DT_MAX_S;
-    return { x: x + vx * dt, y: y + vy * dt };
+    return proyectarSobreRed(x + vx * dt, y + vy * dt);
   }
 
   /* ===================== Cabecera (SK-001, BR-005, INV-003) ===================== */
@@ -358,9 +373,15 @@
     var g = $('#capa-estaciones');
     g.textContent = '';
     var est = (S.snap && S.snap.est) || {};
+    var principales = {
+      'Madrid-Pta. Atocha': true, 'Barcelona-Sants': true, 'València Joaquín Sorolla': true,
+      'Sevilla-Santa Justa': true, 'Bilbao-Abando': true, 'Zaragoza-Delicias': true,
+      'Málaga-María Zambrano': true, 'A Coruña': true, 'Valladolid-Campo Grande': true,
+      'Alicante-Terminal': true, 'Oviedo': true, 'Granada': true
+    };
     Object.keys(est).forEach(function (cod) {
       var e = est[cod];
-      if (!e || !num(e.x) || !num(e.y)) return;
+      if (!e || !num(e.x) || !num(e.y) || !principales[e.n]) return;
       var gg = sv('g', { class: 'estacion' });
       gg.appendChild(sv('rect', { x: e.x - 2.5, y: e.y - 2.5, width: 5, height: 5, class: 'est-pt' }));
       var t = sv('text', { x: e.x + 7, y: e.y + 14, class: 'est-lbl' });
@@ -372,12 +393,25 @@
 
   var marcadores = {};   // n → circle
 
+  function dentroDeEspana(x, y) {
+    var esp = document.querySelector('#capa-base .tierra-esp');
+    if (!esp || typeof esp.isPointInFill !== 'function') return true;
+    return esp.isPointInFill(new DOMPoint(x, y));
+  }
+
   function pintarTrenes() {
     var g = $('#capa-trenes');
     var visibles = {};
     var ahora = relojServidor();
     S.trenes.forEach(function (t) {
       if (!esActivo(t) || !num(t.x) || !num(t.y)) return;   // BR-004: desconocidos fuera
+      var objetivoActual = objetivo(t, ahora);
+      if (objetivoActual.x < -90 || objetivoActual.x > 1030 || objetivoActual.y < -50 || objetivoActual.y > 870) return;
+      if (!dentroDeEspana(objetivoActual.x, objetivoActual.y)) {
+        var cFuera = marcadores[t.n];
+        if (cFuera) { cFuera.remove(); delete marcadores[t.n]; }
+        return;
+      }
       visibles[t.n] = true;
       var c = marcadores[t.n];
       if (!c) {
@@ -938,15 +972,7 @@
     var li = el('li', { 'data-testid': 'aviso', 'data-id': a.id, tabindex: '0', class: 'av' });
     li.innerHTML =
       '<div class="av-cab"><span class="av-tipo"></span><span class="av-estado"></span></div>' +
-      '<p class="av-tren"></p><p class="av-tiempos"></p>' +
-      '<p class="av-exp" data-testid="explicacion"></p>' +
-      '<ol class="av-evid" aria-label="Evidencias"></ol>' +
-      '<ul class="av-dec"></ul>' +
-      '<button type="button" class="av-corregir">Corregir decisión</button>' +
-      '<div class="av-rev">' +
-      '<input type="text" data-testid="nota" class="av-nota" maxlength="200" placeholder="Nota (opcional)" aria-label="Nota de la revisión">' +
-      '<div class="av-botones"><button type="button" data-testid="confirmar" class="av-btn conf">Confirmar</button>' +
-      '<button type="button" data-testid="descartar" class="av-btn desc">Descartar</button></div></div>';
+      '<p class="av-tren"></p><p class="av-tiempos"></p>';
     avisoEls[a.id] = li;
     return li;
   }
@@ -962,31 +988,9 @@
     var tren = a.tren ? nombreProducto(a.producto) + ' ' + a.tren +
       (a.origen || a.destino ? ' · ' + (a.origen || '—') + ' → ' + (a.destino || '—') : '') : 'Aviso global de la fuente de datos';
     li.querySelector('.av-tren').textContent = tren;
-    li.querySelector('.av-tiempos').textContent = 'Primera detección ' + V.formato.hhmmss(Date.parse(a.primera)) +
-      ' · última evidencia ' + V.formato.hhmmss(Date.parse(a.ultima)) +
+    li.querySelector('.av-tiempos').textContent = 'Desde ' + V.formato.hhmmss(Date.parse(a.primera)) +
       (a.resuelto ? ' · resuelto ' + V.formato.hhmmss(Date.parse(a.resuelto)) : '');
-    li.querySelector('.av-exp').textContent = a.explicacion;
-    var ol = li.querySelector('.av-evid');
-    var firma = a.evidencias.length + '/' + a.nEvidencias + '/' + a.ultima;
-    if (ol.getAttribute('data-firma') !== firma) {
-      ol.setAttribute('data-firma', firma);
-      ol.textContent = '';
-      a.evidencias.forEach(function (e) { ol.appendChild(el('li', { 'data-testid': 'evidencia' }, textoEvidencia(a, e))); });
-      if (a.nEvidencias > a.evidencias.length) ol.setAttribute('data-omitidas', String(a.nEvidencias - a.evidencias.length));
-      ol.scrollTop = ol.scrollHeight;
-    }
-    var ul = li.querySelector('.av-dec');
-    ul.textContent = '';
-    revs.forEach(function (r) {
-      var txt = (r.decision === 'confirmado' ? 'Confirmado' : 'Descartado') + ' por ' + r.operador + ' · ' +
-        new Date(Date.parse(r.hora)).toLocaleString('es-ES') + (r.nota ? ' · «' + r.nota + '»' : '') +
-        (r.corrige ? ' (corrección)' : '');
-      ul.appendChild(el('li', { class: 'dec-' + r.decision }, txt));
-    });
-    var revisado = a.estado === 'confirmado' || a.estado === 'descartado';
-    var corrigiendo = !!S.vig.correccion[a.id];
-    li.querySelector('.av-corregir').hidden = !revisado || corrigiendo;
-    li.querySelector('.av-rev').hidden = !(a.estado === 'abierto' || (revisado && corrigiendo));
+    li.setAttribute('title', a.explicacion || 'Incidencia detectada en datos públicos');
   }
 
   function pintarAvisos() {
@@ -1038,9 +1042,8 @@
   function revisar(li, decision) {          // SK-006 / BR-018
     var a = avisoDe(li);
     if (!a) return;
-    var op = tid('operador').value;
-    var nota = li.querySelector('.av-nota').value;
-    var r = V.registrarRevision(S.vig.registro, a.id, decision, op, nota, Date.now());
+    var op = 'Interfaz informativa';
+    var r = V.registrarRevision(S.vig.registro, a.id, decision, op, '', Date.now());
     if (r.error) {
       mensajeVig(r.error, 'aviso');
       if (!String(op).trim()) tid('operador').focus();
@@ -1082,25 +1085,10 @@
     }
     S.vig.historial = V.historialVacio();
     S.vig.registro = cargarRegistro();
-    pintarUmbrales();
-    var op = tid('operador');
-    op.value = leer('operador') || '';
-    op.addEventListener('input', function () { guardar('operador', op.value); });
     $('#vig-lista').addEventListener('click', function (ev) {
       var li = ev.target.closest('[data-testid="aviso"]');
-      if (!li) return;
-      var b = ev.target.closest('button');
-      if (b) {
-        var tid2 = b.getAttribute('data-testid');
-        if (tid2 === 'confirmar') revisar(li, 'confirmado');
-        else if (tid2 === 'descartar') revisar(li, 'descartado');
-        else if (b.classList.contains('av-corregir')) { S.vig.correccion[li.getAttribute('data-id')] = true; pintarAvisos(); }
-        return;
-      }
-      if (ev.target.closest('input')) return;
-      seleccionarAviso(li);
+      if (li) seleccionarAviso(li);
     });
-    tid('exportar').addEventListener('click', exportarRegistro);
     pintarAvisos();
   }
 

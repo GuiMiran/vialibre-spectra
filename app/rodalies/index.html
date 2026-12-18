@@ -91,18 +91,9 @@
           <h2 id="vig-titulo" class="vig-titulo">Vigilancia del feed</h2>
           <span class="vig-contador" title="Avisos abiertos pendientes de revisión"><span data-testid="contador-avisos">0</span> abiertos</span>
         </div>
-        <p class="vig-limites" data-testid="aviso-limites">No es un sistema de seguridad ferroviaria: no actúa sobre la circulación ni sustituye a ASFA, ERTMS ni a los centros de control de Adif o Renfe. Analiza datos públicos con retraso de muestreo y cada aviso lo revisa y decide una persona.</p>
-        <div class="vig-op">
-          <label for="operador">Operador</label>
-          <input type="text" id="operador" data-testid="operador" maxlength="60" autocomplete="off" placeholder="Tu nombre para firmar las revisiones">
-        </div>
-        <ol class="vig-lista" id="vig-lista" aria-label="Avisos: abiertos primero, del más antiguo al más reciente"></ol>
-        <p class="vig-vacia" id="vig-vacia">Sin avisos. El vigilante analiza cada instantánea recibida.</p>
+        <ol class="vig-lista" id="vig-lista" aria-label="Avisos recientes"></ol>
+        <p class="vig-vacia" id="vig-vacia">Sin incidencias recientes.</p>
         <p class="vig-msg" id="vig-msg" role="status" aria-live="polite" hidden></p>
-        <div class="vig-pie">
-          <p class="vig-umbrales" id="vig-umbrales"></p>
-          <button type="button" class="vig-exportar" data-testid="exportar">Exportar registro (JSON)</button>
-        </div>
       </section>
 
       <p class="pie">Aplicación no oficial, sin relación con Renfe, Adif ni la Generalitat. No es un sistema de seguridad: la posición puede llegar con retraso y las horas previstas son las que publica Renfe, no una predicción propia. Reconstrucción con Spec-Driven Development (SPECTRA).</p>
