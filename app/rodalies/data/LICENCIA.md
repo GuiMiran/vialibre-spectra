@@ -1,2 +1,0 @@
-- `rodalies-gtfs.json`: extracto (líneas 51T*, estaciones de Cataluña, trazados simplificados) del GTFS «Horarios cercanías» de Renfe Data, descargado el 2026-12-17. Licencia CC BY 4.0. Fuente: https://data.renfe.com/dataset/horarios-cercanias
-- `base-cat.json`: generado con `ensayo/scripts/rodalies-build.mjs` a partir del extracto anterior, los límites provinciales del Instituto Geográfico Nacional (© IGN, CC BY 4.0, vía es-atlas 0.6.0) y Natural Earth 10m (dominio público, vía world-atlas 2).

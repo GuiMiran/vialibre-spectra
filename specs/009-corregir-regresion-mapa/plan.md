@@ -1,2 +1,0 @@
-# Plan: 009-corregir-regresion-mapa
-Restaurar desde `main` (7d27f06) los bloques retirados del panel de vigilancia y `aviso-limites` en `app/index.html` y `app/rodalies/index.html`, y en `app/app.js` el código de la capa 13 y la extrapolación de BR-007, quitando `proyectarSobreRed` de la ruta de pintado. Conservar `app/rodalies/pagina.js` (004) y los cambios de estilo. Verificar con `ensayo/evaluator3` y `ensayo/evaluator4`.
