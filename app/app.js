@@ -234,6 +234,20 @@
     if (span.textContent !== txt) span.textContent = txt;
     c.setAttribute('data-estado', f);
     tid('aviso-conexion').hidden = !S.falloConexion;
+    if (RODALIES) pintarHorarioDia();
+  }
+
+  // BR-033 / BR-037 / FR-045 (solo modo Rodalies): día del horario cargado
+  function pintarHorarioDia() {
+    var h = tid('horario-dia');
+    if (!h || !S.snap) return;
+    var fecha = S.snap.horarioFecha;
+    var txt = fecha ? 'Horario del ' + fecha : 'Horario del día no disponible';
+    if (h.textContent !== txt) h.textContent = txt;
+    h.setAttribute('data-horario', !fecha ? 'no-disponible' : (S.snap.horarioValido ? 'hoy' : 'otro-dia'));
+    h.title = !fecha ? 'Sin horario oficial del día: los trenes sin retraso publicado quedan sin dato.'
+      : (S.snap.horarioValido ? 'Horario oficial de Renfe del día: se usa para estimar el retraso cuando Renfe no lo publica.'
+        : 'El horario cargado no es de hoy: no se usa para estimar retrasos.');
   }
 
   /* ===================== Red (OP-001, OP-002, BR-001, POL-005) ===================== */
@@ -388,6 +402,8 @@
       var nv = nivelTren(t);
       c.setAttribute('data-nivel', nv);
       if (RODALIES && t.lin) c.setAttribute('data-linea', String(t.lin));
+      if (RODALIES && t.retEstimado && !sinRet(t)) c.setAttribute('data-ret-estimado', 'true');   // FR-045
+      else c.removeAttribute('data-ret-estimado');
       c.setAttribute('class', 'tren ' + nv + (S.sel === t.n ? ' sel' : '') + (S.conAviso[t.n] ? ' con-aviso' : ''));
       if (S.conAviso[t.n]) c.setAttribute('data-aviso', 'abierto'); else c.removeAttribute('data-aviso');
       c.setAttribute('aria-label', (RODALIES && t.lin ? t.lin + ' · ' : '') + 'Tren ' + t.n + ', ' + durTren(t));
@@ -661,6 +677,10 @@
     if (col && /^#[0-9a-fA-F]{3,8}$/.test(col)) lin.style.setProperty('--color-linea', col);
     fila('Número', t.n);
     fila('Retraso', durTren(t), 'ret-' + nivelTren(t));
+    // BR-037 / FR-045 / INV-014: fuente del retraso; oculta y vacía si no hay dato
+    var fuente = sinRet(t) ? '' : (t.retEstimado ? 'estimado con el horario oficial' : 'publicado por Renfe');
+    var ff = fila('Fuente del retraso', fuente, 'fd-fuente', 'ficha-retraso-fuente');
+    if (!fuente) ff.parentNode.hidden = true;
     fila(t.ant != null && t.ant === t.sig ? 'Estación actual' : 'Próxima estación', proximaTxt(t), 'fd-ancha', 'ficha-proxima');
     fila('Velocidad', velocidadTxt(t), null, 'ficha-velocidad');
     if (num(t.ts)) fila('Posición de las', hhmmssLocal(t.ts));

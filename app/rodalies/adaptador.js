@@ -3,6 +3,7 @@
  * En el navegador, además, intercepta fetch('/api/base' | '/api/red' | '/api/estado') y
  * construye el contrato OP-001..OP-003 a partir de base-cat.json y del relé (OP-006).
  * Reglas: BR-021..BR-028, BR-030, INV-011, FR-006..FR-011, FR-014. Ver app/TRAZA.md.
+ * Paquete 010 (capa 15): horario del día y retraso estimado, BR-032..BR-036, INV-013/014, FR-041..FR-044.
  */
 (function (raiz) {
   'use strict';
@@ -12,6 +13,10 @@
   var KMH_MAX = 200;                 // BR-025
   var MEMORIA_MAX_MS = 15 * 60 * 1000; // vehículos no vistos en 15 min salen de la memoria (DUDAS F3-09)
   var RED_VERSION = 'rodalies-2026-12-17';
+  var HORARIO_URL = 'https://raw.githubusercontent.com/GuiMiran/vialibre-spectra/datos-horario/horario-rodalies.json';   // BR-032
+  var HORARIO_TTL_MS = 60 * 60 * 1000;      // BR-032: se reutiliza 1 h
+  var HORARIO_GRACIA_MS = 1000;             // espera máxima del primer pintado por un horario en camino
+  var HORARIO_REINTENTO_MS = 5 * 60 * 1000; // sin horario o de otro día: se vuelve a pedir como mucho cada 5 min (DUDAS P10-03)
 
   function num(v) { return typeof v === 'number' && isFinite(v); }
   // GTFS-RT en JSON codifica los uint64 como cadena: se aceptan ambos.
@@ -37,6 +42,45 @@
     } catch (e) { return null; }
   }
 
+  // Partes de fecha y hora en Europe/Madrid (capa 15)
+  var fmtMadridFecha = null;
+  function partesMadrid(ms) {
+    if (!fmtMadridFecha) fmtMadridFecha = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    var o = {};
+    fmtMadridFecha.formatToParts(new Date(ms)).forEach(function (p) { if (p.type !== 'literal') o[p.type] = Number(p.value); });
+    if (o.hour === 24) o.hour = 0;
+    return o;
+  }
+  // BR-033: fecha de hoy (AAAAMMDD) en Europe/Madrid
+  function fechaMadrid(ms) {
+    try {
+      var o = partesMadrid(ms);
+      return String(o.year) + (o.month < 10 ? '0' : '') + o.month + (o.day < 10 ? '0' : '') + o.day;
+    } catch (e) { return null; }
+  }
+  // Desplazamiento real de Europe/Madrid respecto a UTC (ms) en un instante dado
+  function desfaseMadrid(ms) {
+    var o = partesMadrid(ms);
+    var comoUtc = Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second);
+    return comoUtc - Math.floor(ms / 1000) * 1000;
+  }
+  // BR-034: instante (ms UTC) de la medianoche Europe/Madrid de `fecha` (AAAAMMDD), con el desfase de ese día
+  function medianocheMadrid(fecha) {
+    var m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(fecha == null ? '' : fecha));
+    if (!m) return null;
+    try {
+      var guess = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      var t = guess - desfaseMadrid(guess);
+      var t2 = guess - desfaseMadrid(t);      // segunda pasada por si el desfase cambia entre ambos instantes
+      return t2;
+    } catch (e) { return null; }
+  }
+  function fechaIso(fecha) {
+    var m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(fecha == null ? '' : fecha));
+    return m ? m[1] + '-' + m[2] + '-' + m[3] : null;
+  }
+
   /* ---------------- reglas puras ---------------- */
 
   // Glosario: línea = prefijo de la etiqueta antes del guion. BR-023: n = parte tras el guion.
@@ -45,6 +89,38 @@
     var i = s.indexOf('-');
     if (i === -1) return { lin: s, n: s };
     return { lin: s.slice(0, i).trim(), n: s.slice(i + 1).trim() };
+  }
+
+  // BR-036 / FR-044: número de tren = dígitos del tripId tras el prefijo de servicio de 5 caracteres
+  // (`5151V77528R4` → `77528`); si no hay, la parte numérica de la etiqueta tras la línea
+  // (`R4-77528-PLATF.(1)` → `77528`); si tampoco, lo que haya tras la línea (BR-023, comportamiento previo).
+  function numeroTren(tripId, et) {
+    var m = /^.{5}(\d+)/.exec(String(tripId == null ? '' : tripId));
+    if (m) return m[1];
+    var d = /\d+/.exec(et.n || '');
+    if (d) return d[0];
+    return et.n;
+  }
+
+  // BR-033 / INV-013: el horario solo vale si su `fecha` es la de hoy en Europe/Madrid
+  function horarioValido(horario, ahoraMs) {
+    return !!(horario && horario.viajes && typeof horario.viajes === 'object' &&
+      /^\d{8}$/.test(String(horario.fecha)) && String(horario.fecha) === fechaMadrid(ahoraMs));
+  }
+
+  // BR-034: retraso estimado en minutos, o null si no se puede (sin horario válido, viaje, parada o hora)
+  function retrasoEstimado(tu, horario, medianoche) {
+    if (!horario || medianoche == null || !tu) return null;
+    var tripId = tu.trip && tu.trip.tripId;
+    var viaje = tripId != null ? horario.viajes[tripId] : null;
+    if (!viaje) return null;
+    var stu = Array.isArray(tu.stopTimeUpdate) ? tu.stopTimeUpdate[0] : null;
+    if (!stu || stu.stopId == null) return null;
+    var prog = entero(viaje[String(stu.stopId)]);
+    var arr = stu.arrival ? entero(stu.arrival.time) : null;
+    if (!num(prog) || !num(arr)) return null;
+    var programadaS = medianoche / 1000 + prog;
+    return Math.round((arr - programadaS) / 60);
   }
 
   // BR-021 / FR-006
@@ -68,8 +144,9 @@
    * @param estatico    contenido de base-cat.json
    * @param anterior    memoria devuelta por la llamada anterior (o null)
    * @param ahoraMs     reloj del navegador (BR-026)
+   * @param horario     horario del día (BR-032) o null/ausente; opcional, compatible con la firma anterior
    */
-  function adaptar(posiciones, retrasos, estatico, anterior, ahoraMs) {
+  function adaptar(posiciones, retrasos, estatico, anterior, ahoraMs, horario) {
     var st = estatico || {};
     var proy = st.proyeccion;
     var escalaKm = num(st.escalaKm) && st.escalaKm > 0 ? st.escalaKm : null;
@@ -77,6 +154,10 @@
     var mem0 = (anterior && anterior.vehiculos) || {};
     var vehiculos = {};
     var ahora = num(ahoraMs) ? ahoraMs : 0;
+    // BR-033 / INV-013: solo se estima con el horario de hoy
+    var hValido = horarioValido(horario, ahora);
+    var medianoche = hValido ? medianocheMadrid(horario.fecha) : null;
+    var horarioFecha = horario && /^\d{8}$/.test(String(horario.fecha)) ? fechaIso(horario.fecha) : null;
 
     // tripId → tripUpdate (BR-024). Sin feed de retrasos, ninguno (OP-006 ERROR).
     var porViaje = {};
@@ -116,16 +197,20 @@
       var estado = v.currentStatus;
       var parado = estado === 'STOPPED_AT' || estado === 1;
 
-      var t = { n: et.n, p: PRODUCTO, lin: et.lin, x: x, y: y };
+      var t = { n: numeroTren(trip.tripId, et), p: PRODUCTO, lin: et.lin, x: x, y: y };
       if (num(ts)) t.ts = ts;
       var color = st.lineas && st.lineas[et.lin] && st.lineas[et.lin].color;
       if (color) t.color = color;
 
-      // BR-024
+      // BR-024 / BR-035: manda el `delay` publicado; si falta, BR-034 con el horario del día
       var tu = trip.tripId != null ? porViaje[trip.tripId] : null;
       var delay = tu ? entero(tu.delay) : null;
       if (num(delay)) t.ret = Math.round(delay / 60);
-      else t.retDesconocido = true;
+      else {
+        var est10 = hValido ? retrasoEstimado(tu, horario, medianoche) : null;
+        if (num(est10)) { t.ret = est10; t.retEstimado = true; }
+        else t.retDesconocido = true;                             // FR-043 / INV-011
+      }
 
       // BR-027
       var stop = v.stopId != null ? String(v.stopId) : null;
@@ -180,6 +265,8 @@
       fuentes: { renfe: { ok: true, hora: hora } },
       red: RED_VERSION,
       sinPosicion: sinPosicion,
+      horarioFecha: horarioFecha,                                // BR-033 / BR-037: día del horario cargado (AAAA-MM-DD) o null
+      horarioValido: hValido,                                    // BR-033: es de hoy en Europe/Madrid
       est: est,
       trenes: trenes
     };
@@ -209,6 +296,8 @@
   var api = {
     adaptar: adaptar, base: base, red: red,
     proyectar: proyectar, esRodalies: esRodalies, partesEtiqueta: partesEtiqueta, hhmmMadrid: hhmmMadrid,
+    numeroTren: numeroTren, fechaMadrid: fechaMadrid, medianocheMadrid: medianocheMadrid, horarioValido: horarioValido,
+    HORARIO_URL: HORARIO_URL,
     PRODUCTO: PRODUCTO, RED_VERSION: RED_VERSION
   };
 
@@ -224,6 +313,7 @@
   CFG.rele = String(CFG.rele).replace(/\/+$/, '');
   if (!CFG.textoVivo) CFG.textoVivo = 'En vivo · Renfe Rodalies, datos de las ';   // BR-028
   if (!CFG.textoAntiguo) CFG.textoAntiguo = 'Renfe no responde. Últimos datos de las ';
+  if (!CFG.horario) CFG.horario = HORARIO_URL;                                    // BR-032
   if (!CFG.umbralesKm) CFG.umbralesKm = { distEstacion: 0.3, velSalto: 0.15 };      // BR-030
 
   var guion = document.currentScript && document.currentScript.src;
@@ -266,12 +356,42 @@
     });
   }
 
+  /* BR-032 / FR-040: horario del día con caché de 1 h. Nunca bloquea el pintado de posiciones:
+   * se pide en paralelo con el relé y se usa lo que haya cuando llegan los feeds (DUDAS P10-02). */
+  var horario = { datos: null, t: 0, pidiendo: null, intento: 0 };
+  function horarioAlDia(ahora) {
+    var h = horario;
+    if (!h.datos) return false;
+    return ahora - h.t < HORARIO_TTL_MS && String(h.datos.fecha) === fechaMadrid(ahora);
+  }
+  function pedirHorario() {
+    var ahora = Date.now();
+    if (horario.pidiendo || horarioAlDia(ahora)) return horario.pidiendo;
+    if (ahora - horario.intento < HORARIO_REINTENTO_MS) return null;
+    horario.intento = ahora;
+    horario.pidiendo = fetchOriginal(CFG.horario, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || typeof d !== 'object' || !d.viajes || !/^\d{8}$/.test(String(d.fecha))) throw new Error('horario inválido');
+      horario.datos = d; horario.t = Date.now();
+    }).catch(function () {
+      // Sin horario: se conserva el anterior (solo se usará si sigue siendo de hoy, INV-013)
+    }).then(function () { horario.pidiendo = null; });
+    return horario.pidiendo;
+  }
+  api.pedirHorario = pedirHorario;
+  pedirHorario();   // se pide al cargar la página, en paralelo con la base estática
+
   function estadoVivo() {
     return cargarEstatico().then(function (st) {
+      var espera = pedirHorario();
       var pos = leerRele('/posiciones');
       var ret = leerRele('/retrasos').catch(function () { return null; });   // OP-006 ERROR
-      return Promise.all([pos, ret]).then(function (fs) {
-        var r = adaptar(fs[0], fs[1], st, memoria, Date.now());
+      // Si el horario sigue en camino, se le da como mucho HORARIO_GRACIA_MS; si no llega, se pinta sin él.
+      var hor = espera ? Promise.race([espera, new Promise(function (ok) { setTimeout(ok, HORARIO_GRACIA_MS); })]) : null;
+      return Promise.all([pos, ret, hor]).then(function (fs) {
+        var r = adaptar(fs[0], fs[1], st, memoria, Date.now(), horario.datos);
         memoria = r.memoria;
         return responder(r.estado);
       }, function () { return error(502, 'El relé de datos no responde'); });   // BR-028 / BR-005
