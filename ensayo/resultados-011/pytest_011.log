@@ -1,0 +1,14 @@
+.........                                                                [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_incoherentes.py::test_ac037_viaje_terminado
+PASSED test_incoherentes.py::test_ac037_regla_viaje_terminado_br038
+PASSED test_incoherentes.py::test_ac038_retraso_grande_coherente
+PASSED test_incoherentes.py::test_ac039_tope_absoluto
+PASSED test_incoherentes.py::test_ac039_limites_coherentes
+PASSED test_incoherentes.py::test_ac040_contador[ac037]
+PASSED test_incoherentes.py::test_ac040_contador[ac039]
+PASSED test_incoherentes.py::test_ac040_contador[ac038]
+PASSED test_incoherentes.py::test_ac040_contador[ac039_limites]
+9 passed in 65.28s (0:01:05)
+

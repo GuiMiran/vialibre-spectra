@@ -36,8 +36,8 @@ jobs:
         run: |
           pip install pytest==8.3.4 playwright==1.49.1
           python -m playwright install --with-deps chromium
-      - name: AC-001..AC-036 (batería independiente del paquete 010 con regresión de evaluator3 y evaluator4)
-        run: python ensayo/evaluator5/run_eval.py --candidate "$GITHUB_WORKSPACE/app" --out "$GITHUB_WORKSPACE/resultados/todas"
+      - name: AC-001..AC-041 (batería independiente del paquete 011 con regresión de evaluator5, evaluator4 y evaluator3)
+        run: python ensayo/evaluator6/run_eval.py --candidate "$GITHUB_WORKSPACE/app" --out "$GITHUB_WORKSPACE/resultados/todas"
       - name: Comprobar que no hay fallos
         run: |
           cat resultados/*/results.md >> "$GITHUB_STEP_SUMMARY"
