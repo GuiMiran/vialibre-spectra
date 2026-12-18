@@ -40,3 +40,12 @@ Lo comparten el reconstructor y el evaluador para poder probar la app como caja 
 | `banda-simulacion` | Banda de simulación; no debe existir en modo Rodalies |
 
 La página de Rodalies es `app/rodalies/index.html`. Lee el relé en la URL de `VIALIBRE_CONFIG.rele` (por defecto `https://vialibre-rele.guidomirandamercado.workers.dev`), rutas `/posiciones` y `/retrasos`.
+
+## Ampliación paquete 010 · retraso estimado
+| testid | Qué es |
+|---|---|
+| `ficha-retraso-fuente` | En la ficha: «estimado con el horario oficial» o «publicado por Renfe» (vacío u oculto si no hay retraso) |
+| `horario-dia` | Texto visible con el día del horario cargado o «Horario del día no disponible» |
+| `marcador` | Además `data-ret-estimado="true"` cuando el retraso es estimado |
+
+El horario se lee de `VIALIBRE_CONFIG.horario` (por defecto la URL de raw.githubusercontent.com de BR-032); las pruebas pueden interceptarla con `page.route`.
