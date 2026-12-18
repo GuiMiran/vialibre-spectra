@@ -176,6 +176,10 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - Regresión de caja negra: `ensayo/evaluator3` pasa=23, `ensayo/evaluator4` pasa=3.
 - Playwright con relé y horario interceptados: ficha con «estimado con el horario oficial», marcador `data-ret-estimado="true"`, «Horario del AAAA-MM-DD», sin errores de consola con horario válido.
 
+## Change 011 — unificación Vercel
+- FR-048 / BR-040: `totales()` muestra «—» en Rodalies si ningún retraso es conocido, sin tocar los cálculos del modo base.
+- FR-046 / BR-038: `scripts/build-preview.mjs` empaqueta ruta `/rodalies/`, el adaptador de Rodalies y la vista nacional recuperada; `config-vercel.js` apuntará al proxy same-origin. El adaptador incorpora los cambios del paquete `011-retraso-incoherente`. Evidencia y límites en `specs/011-unificacion-vercel/evidence.md`.
+
 ## Paquete 011 — Retrasos incoherentes (15-horario.md)
 
 | Requisito / regla | Implementación |
@@ -191,3 +195,9 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - Pruebas unitarias desechables en Node: AC-037 (viaje 06:52–08:11, llegada 14:13 → `retIncoherente`, sin `ret`), AC-038 (+100 coherente, estimado), AC-039 (estimado +241, publicado +241 y −31 incoherentes; +240 y −30 coherentes), bordes de +120 min exactos y +1 s, sin horario sigue `retDesconocido`.
 - Regresión de caja negra: `ensayo/evaluator5` pasa=32, falla=0, sin_evidencia=4.
 - Playwright con relé y horario interceptados: marcadores incoherentes en `desconocido` con `data-ret-incoherente="true"`, «2 con dato incoherente», lista y `total-retrasos` sin ellos, ficha «dato incoherente del feed»; con N = 0 el contador queda oculto; sin errores de consola.
+
+
+### Unificación Vercel — T007, aclaración de revisión (capa 16)
+- FR-048 / BR-040 / AC-038: `deployment/live/lib/renfe.js::normalize` resuelve parada y actualización exacta, mantiene prioridad del retraso de viaje; `renfe.test.js`.
+- FR-046 / BR-038 / AC-037: `deployment/live/public/app.js::pintarTrenes`, evento teclado SVG y grupo accesible de `index.html`; foco visible en `style.css`.
+- FR-046 / BR-038 / AC-038: `deployment/live/public/rules.js::createBaseLoader` y `app.js::cargarBase`, `actualizar`; `rules.test.js` asegura reintento/deduplicación. Evidencia constructor en el paquete de unificación.

@@ -189,7 +189,7 @@
     var retrasos = conDato.filter(function (t) { return num(t.ret) && t.ret >= 5; }).length;
     var vals = conDato.map(function (t) { return Math.max(0, num(t.ret) ? t.ret : 0); })
       .sort(function (a, b) { return a - b; });
-    var med = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
+    var med = vals.length ? vals[Math.floor(vals.length / 2)] : (RODALIES ? null : 0);
     return { mapa: act.length, retrasos: retrasos, mediana: med };
   }
 
@@ -757,7 +757,7 @@
     var tt = totales();
     tid('total-mapa').textContent = String(tt.mapa);
     tid('total-retrasos').textContent = String(tt.retrasos);
-    tid('mediana').textContent = String(tt.mediana);
+    tid('mediana').textContent = tt.mediana === null ? '—' : String(tt.mediana);
     var sp = $('#sinpos');
     if (S.snap && num(S.snap.sinPosicion) && S.snap.sinPosicion > 0) {
       sp.textContent = S.snap.sinPosicion + (S.snap.sinPosicion === 1 ? ' tren sin posición disponible' : ' trenes sin posición disponible');

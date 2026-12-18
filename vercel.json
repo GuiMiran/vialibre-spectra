@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build-preview.mjs",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/*.mjs": { "includeFiles": "deployment/live/lib/data/**", "maxDuration": 20 }
+  },
+  "headers":[{"source":"/version.json","headers":[{"key":"Cache-Control","value":"no-store"}]}]
+}

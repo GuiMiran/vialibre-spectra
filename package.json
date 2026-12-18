@@ -1,0 +1,1 @@
+{"name":"vialibre-spectra","private":true,"engines":{"node":"22.x"},"scripts":{"build":"node scripts/build-preview.mjs","test:release":"node --test deployment/live/test/*.test.js test/release-011.test.mjs"}}
