@@ -153,3 +153,25 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - `rodalies/index.html` (nuevo), `rodalies/rodalies.css` (nuevo), `rodalies/pagina.js` (nuevo, solo presentación: leyenda de líneas y etiquetas al acercar).
 - `app.js`: `CFG`/`RODALIES`, `TIPOS` y prefijo de almacenamiento en modo Rodalies, `sinRet`/`nivelTren`/`durTren`, `filasLlegadas`, `totales`, `pintarCabecera`, `pintarRed`, `pintarTrenes`, `pintarFicha` + `fichaRodalies`, `pintarLista`, `umbralesVig`, `distTxt`, `pintarUmbrales`, `exportarRegistro`.
 - `vigilante.js`: `km`, `dist` en `explicar`; tercer parámetro opcional de `exportar`.
+
+## Paquete 010 — Retraso estimado con el horario del día (15-horario.md)
+
+| Requisito / regla | Implementación |
+|---|---|
+| FR-039 · BR-032 (generación) | Fuera de `app/`: `ensayo/scripts/horario-rodalies.mjs` y `.github/workflows/horario.yml` (T002–T003, orquestador). La app solo consume el formato `{fecha, generado, fuente, viajes}`. |
+| FR-040 · BR-032 (lectura) | `rodalies/adaptador.js`: `HORARIO_URL`, `CFG.horario` por defecto, `pedirHorario` con caché de 1 h (`HORARIO_TTL_MS`), reintento cada 5 min (`HORARIO_REINTENTO_MS`), petición al cargar y espera máxima de 1 s en `estadoVivo` (`HORARIO_GRACIA_MS`); un fallo no afecta a `/api/estado` (DUDAS P10-02, P10-03). |
+| FR-041 · BR-034 | `rodalies/adaptador.js`: `retrasoEstimado` (redondeo de (`arrival.time` − (medianoche + programada)) / 60 con `stopTimeUpdate[0]`), `medianocheMadrid` + `desfaseMadrid` (desfase real con `Intl` para esa fecha), `t.retEstimado = true`. |
+| FR-042 · BR-035 | `rodalies/adaptador.js`: en `adaptar`, `tripUpdate.delay` se evalúa antes y la estimación solo se calcula si falta. |
+| FR-043 · BR-033 | `rodalies/adaptador.js`: `horarioValido` (fecha = `fechaMadrid(ahoraMs)`), sin horario, viaje, parada u hora → `retDesconocido`. |
+| FR-044 · BR-036 | `rodalies/adaptador.js`: `numeroTren(tripId, etiqueta)` (DUDAS P10-07). |
+| FR-045 · BR-037 | `app.js`: `fichaRodalies` → fila «Fuente del retraso» `[data-testid=ficha-retraso-fuente]` («estimado con el horario oficial» / «publicado por Renfe», oculta sin dato); `pintarTrenes` → `data-ret-estimado="true"`; `pintarHorarioDia` (desde `pintarCabecera`, solo modo Rodalies) → `[data-testid=horario-dia]` «Horario del AAAA-MM-DD» / «Horario del día no disponible» y `data-horario`. `rodalies/index.html`: elemento `horario-dia` bajo la cabecera. `rodalies/rodalies.css`: estilos `.horario-dia`, `.fd-fuente`. |
+| BR-033 (estado) | `rodalies/adaptador.js`: `estado.horarioFecha` y `estado.horarioValido` (DUDAS P10-09). |
+| INV-013 | `adaptar` solo calcula `medianoche` y estimaciones si `horarioValido(horario, ahora)`; el horario de otro día solo se muestra como fecha. |
+| INV-014 | `retEstimado` solo se asigna en la rama sin `delay`; la ficha dice «estimado» solo con `retEstimado` y sin `retDesconocido`. |
+| OP-007 (firma) | `adaptar(posiciones, retrasos, estatico, anterior, ahoraMs, horario)`: sexto parámetro opcional; sin él, mismo resultado que antes salvo `n` (BR-036) y los dos campos nuevos del estado. |
+| BR-029 | Ningún cambio de comportamiento en el modo base: `pintarHorarioDia` y `data-ret-estimado` dependen de `RODALIES`; `horario-dia` solo existe en `rodalies/index.html`. |
+
+### Comprobaciones del constructor (orientativas, no cuentan como evidencia)
+- Pruebas unitarias desechables en Node de `adaptar` con GTFS-RT y horario sintéticos: AC-031 (+18, estimado), AC-032 (`delay` 300 → +5, sin estimado), AC-033 (sin horario, otra fecha, sin viaje, sin parada), AC-034 (−90 s → −1), AC-035 (`77528`), medianoche en días de cambio de hora.
+- Regresión de caja negra: `ensayo/evaluator3` pasa=23, `ensayo/evaluator4` pasa=3.
+- Playwright con relé y horario interceptados: ficha con «estimado con el horario oficial», marcador `data-ret-estimado="true"`, «Horario del AAAA-MM-DD», sin errores de consola con horario válido.

@@ -17,5 +17,6 @@ Versión 0.2 · especificación de reconstrucción funcional basada en el fronte
 - [12-trace](.spectra/12-trace.md)
 - [13-vigilancia](.spectra/13-vigilancia.md)
 - [14-rodalies](.spectra/14-rodalies.md)
+- [15-horario](.spectra/15-horario.md)
 
 Clona el repositorio y ejecuta `spectra validate`. Para el ensayo, entrega las capas 00–11 y conserva los casos reservados aparte. Usa la capa 12 para registrar evidencia y brechas. Referencia de formato: [Spectra](https://github.com/GuiMiran/spectra).
