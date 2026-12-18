@@ -10,7 +10,7 @@
 | FR-047 · AC-039 | BR-039 | T002 | ídem (`fueraDeTope`) | `test_ac039_*` (estimado, publicado, adelanto y límites exactos) | ídem | pasa |
 | FR-048 | BR-039, INV-015 | T002, T003 | `adaptador.js`, `app/app.js` | AC-037, AC-039 (fuera de lista, totales y mediana) | ídem | pasa |
 | FR-049 · AC-040 | BR-039 | T003 | `app.js`, `app/rodalies/index.html`, `rodalies.css` | `test_ac040_contador[*]` | ídem | pasa |
-| AC-041 | — | T004 | — | regresión con evaluator5 (incluye evaluator3 y evaluator4) | ídem | pasa |
+| AC-041 | — | T004 | — | regresión de AC-001..AC-036 con evaluator5 (incluye evaluator3 y evaluator4) | ídem | pasa |
 | SC-013 | — | T004 | `ensayo/evaluator6/` | 9 pruebas; 3 mutantes detectados | `ensayo/evaluator6/NOTAS.md` | 37 pasa · 0 falla · 4 sin evidencia (AC-024..AC-027) |
 | SC-014 | — | T005 | producción | comprobación manual tras publicar | — | pendiente tras el merge |
 
