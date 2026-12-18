@@ -1,0 +1,23 @@
+name: Candidato Vercel (Change 011)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release:
+    name: Build y contratos reales
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:release
+      - run: node scripts/build-preview.mjs
+      - name: Verificar SHA del candidato
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node -e "if(require('./dist/version.json').sha!==process.env.HEAD_SHA)process.exit(1)"

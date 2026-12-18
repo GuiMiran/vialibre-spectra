@@ -105,3 +105,8 @@ Cada ambigüedad encontrada en las specs, con la capa afectada y la decisión to
 | P10-08 | FR-045, HARNESS | `ficha-retraso-fuente` sin retraso. | Con retraso publicado o estimado (también «En hora» o adelanto) se muestra la fuente. Con `retDesconocido` la fila existe con el `dd` vacío y el contenedor `hidden`. |
 | P10-09 | OP-003, OP-007 | Campos nuevos del estado. | Por tren: `retEstimado: true` solo cuando el retraso es estimado (ausente en otro caso). En el estado: `horarioFecha` (AAAA-MM-DD o `null`) y `horarioValido` (booleano). `horarioValido` no está en la capa 15: se añade para que la interfaz no repita la regla de fecha. |
 | P10-10 | Constitución II, AC-033 | Con el horario en 404, Chromium escribe en consola «Failed to load resource … 404». | No se puede evitar desde la página con `fetch`. Las pruebas de «cero errores de consola» deberían ignorar ese mensaje de recurso o servir un horario válido. |
+
+## Change 011 — dudas y límites
+- P11-01: no se encontró el SHA de los despliegues CLI de Vercel en GitHub. Se recuperó fuente propia Sites y se preservan deployments existentes; falta recuperar checkout CLI si se requiere equivalencia exacta.
+- P11-02: el horario nacional estático es histórico; se descartan sus viajes si no coinciden con el día Europe/Madrid. Puede verse «Sin clasificar» sin horario actual.
+- P11-03: las incidencias oficiales no se visualizan; el endpoint fijo de avisos no prueba una integración de alertas. La promoción espera preview y QA independiente.

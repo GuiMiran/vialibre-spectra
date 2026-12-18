@@ -175,3 +175,7 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - Pruebas unitarias desechables en Node de `adaptar` con GTFS-RT y horario sintéticos: AC-031 (+18, estimado), AC-032 (`delay` 300 → +5, sin estimado), AC-033 (sin horario, otra fecha, sin viaje, sin parada), AC-034 (−90 s → −1), AC-035 (`77528`), medianoche en días de cambio de hora.
 - Regresión de caja negra: `ensayo/evaluator3` pasa=23, `ensayo/evaluator4` pasa=3.
 - Playwright con relé y horario interceptados: ficha con «estimado con el horario oficial», marcador `data-ret-estimado="true"`, «Horario del AAAA-MM-DD», sin errores de consola con horario válido.
+
+## Change 011
+- FR-048 / BR-040: `totales()` muestra «—» en Rodalies si ningún retraso es conocido, sin tocar los cálculos del modo base.
+- FR-046 / BR-038: `scripts/build-preview.mjs` empaqueta ruta `/rodalies/`, el adaptador de 010 sin cambios y la vista nacional recuperada; `config-vercel.js` apuntará al proxy same-origin. Evidencia y límites en `specs/011-unificacion-vercel/evidence.md`.
