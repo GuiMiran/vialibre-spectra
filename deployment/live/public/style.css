@@ -92,6 +92,7 @@ button { font: inherit; color: inherit; }
 .inc .desde b { display: block; color: var(--texto); font-size: 13px; }
 svg text { font-family: "B612", sans-serif; }
 svg .tren { cursor: pointer; }
+svg .tren:focus-visible > circle { stroke: #fff; stroke-width: 3; stroke-dasharray: none; }
 @media (max-width: 1100px) { .app { grid-template-columns: 1fr 400px; } .leyenda { display: none; } }
 @media (max-width: 760px) {
   body { overflow: auto; }

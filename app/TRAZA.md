@@ -195,3 +195,9 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - Pruebas unitarias desechables en Node: AC-037 (viaje 06:52–08:11, llegada 14:13 → `retIncoherente`, sin `ret`), AC-038 (+100 coherente, estimado), AC-039 (estimado +241, publicado +241 y −31 incoherentes; +240 y −30 coherentes), bordes de +120 min exactos y +1 s, sin horario sigue `retDesconocido`.
 - Regresión de caja negra: `ensayo/evaluator5` pasa=32, falla=0, sin_evidencia=4.
 - Playwright con relé y horario interceptados: marcadores incoherentes en `desconocido` con `data-ret-incoherente="true"`, «2 con dato incoherente», lista y `total-retrasos` sin ellos, ficha «dato incoherente del feed»; con N = 0 el contador queda oculto; sin errores de consola.
+
+
+### Unificación Vercel — T007, aclaración de revisión (capa 16)
+- FR-048 / BR-040 / AC-038: `deployment/live/lib/renfe.js::normalize` resuelve parada y actualización exacta, mantiene prioridad del retraso de viaje; `renfe.test.js`.
+- FR-046 / BR-038 / AC-037: `deployment/live/public/app.js::pintarTrenes`, evento teclado SVG y grupo accesible de `index.html`; foco visible en `style.css`.
+- FR-046 / BR-038 / AC-038: `deployment/live/public/rules.js::createBaseLoader` y `app.js::cargarBase`, `actualizar`; `rules.test.js` asegura reintento/deduplicación. Evidencia constructor en el paquete de unificación.

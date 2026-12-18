@@ -72,3 +72,22 @@ test('a stop outside the scheduled route is flagged and its itinerary withheld',
   assert.equal(t.routeConflict,true);assert.equal(t.ori,null);assert.equal(t.des,null);assert.equal(t.lleg,null);
   assert.equal(t.sig,'outside');assert.equal(t.ret,0);
 });
+
+test('a different stop update cannot supply next-stop hours or delay',()=>{
+  const u=structuredClone(updates);
+  const tu=u.entity[0].tripUpdate;
+  delete tu.delay;
+  tu.stopTimeUpdate=[{stopId:'a',arrival:{time:now/1000+60,delay:600}}];
+  const t=normalize(positions,u,meta,now).trenes[0];
+  assert.equal(t.sig,'b');assert.equal(t.routeConflict,false);
+  assert.equal(t.hs,null);assert.equal(t.ret,null);
+  tu.delay=120;
+  const t2=normalize(positions,u,meta,now).trenes[0];
+  assert.equal(t2.hs,null);assert.equal(t2.ret,2);
+});
+test('when the vehicle lacks a stop, its first published stop resolves route and arrival',()=>{
+  const p=structuredClone(positions);delete p.entity[0].vehicle.stopId;
+  const t=normalize(p,updates,meta,now).trenes[0];
+  assert.equal(t.sig,'b');assert.equal(t.ant,'a');assert.equal(t.routeConflict,false);
+  assert.equal(t.ori,'a');assert.equal(t.des,'b');assert.notEqual(t.hs,null);
+});

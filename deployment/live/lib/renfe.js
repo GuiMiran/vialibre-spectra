@@ -31,11 +31,12 @@ export function normalize(positions,updates,metadata,now=Date.now()) {
     if (update?.trip?.scheduleRelationship==='CANCELED') continue;
     const number=String(v.vehicle?.label||trip?.n||v.vehicle?.id||tripId||entity.id);
     const stops=trip?.stops||[];
-    const nextUpdate=update?.stopTimeUpdate?.find(s=>s.stopId===v.stopId)||update?.stopTimeUpdate?.[0];
+    const stopUpdates=update?.stopTimeUpdate||[];
+    const next=v.stopId||stopUpdates[0]?.stopId||null;
+    const nextUpdate=next?stopUpdates.find(s=>s.stopId===next):undefined;
     const delaySeconds=finite(update?.delay)?Number(update.delay):finite(nextUpdate?.arrival?.delay)?Number(nextUpdate.arrival.delay):null;
-    const stopIndex=stops.findIndex(s=>s[0]===v.stopId);
+    const stopIndex=stops.findIndex(s=>s[0]===next);
     const atStop=v.currentStatus==='STOPPED_AT';
-    const next=v.stopId||nextUpdate?.stopId||null;
     const routeConflict=!!(trip&&next&&stopIndex<0);
     const verifiedStops=routeConflict?[]:stops;
     const previous=atStop?next:stopIndex>0?stops[stopIndex-1][0]:null;

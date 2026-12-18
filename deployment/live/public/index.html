@@ -22,8 +22,8 @@
         <div class="fila1"><h1 class="marca" id="mapTitle">Red nacional</h1><span class="vivo" id="vivo"><i></i><span id="hora">Consultando Renfe…</span></span></div>
         <p id="sourceDetails" class="source-details">Consultando las fuentes públicas…</p><div id="lineGroup" hidden><label for="lineFilter">Línea</label> <select id="lineFilter"><option value="">Todas las líneas</option></select></div><div class="tipos" id="tipos" role="group" aria-label="Tipos de tren que se ven en el mapa"></div>
       </div>
-      <svg id="svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa de España con los trenes en circulación">
-        <g id="capaBase"></g><g id="capaRed"></g><g id="capaInc"></g><g id="capaTrenes"></g><g id="capaEtiq"></g>
+      <svg id="svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa de España con los trenes en circulación">
+        <g id="capaBase" aria-hidden="true"></g><g id="capaRed" aria-hidden="true"></g><g id="capaInc" aria-hidden="true"></g><g id="capaTrenes" role="group" aria-label="Trenes"></g><g id="capaEtiq" aria-hidden="true"></g>
       </svg>
       <div class="zoom" role="group" aria-label="Zoom del mapa">
         <button type="button" id="zMas" aria-label="Acercar">+</button>

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {level,arrival,position,upperMedian} from '../public/rules.js';
+import {level,arrival,position,upperMedian,createBaseLoader} from '../public/rules.js';
+import {readFileSync} from 'node:fs';
 import {base,network,snapshot} from './demo-fixture.js';
 
 
@@ -36,4 +37,30 @@ test('demo snapshots are deterministic, consistent and explicitly synthetic',()=
   assert.equal(now-Date.parse(snapshot(now,'stale').fuentes.renfe.hora),240000);
   assert.ok(base.land.esp.startsWith('M'));
   assert.ok(network.every(segment=>segment.length===4&&segment.every(Number.isFinite)));
+});
+
+test('map base retries HTTP or malformed data, deduplicates loads, and applies once',async()=>{
+  const realBase=JSON.parse(readFileSync(new URL('../lib/data/base.json',import.meta.url),'utf8'));
+  let calls=0,applied=0;
+  const load=createBaseLoader(async path=>{
+    assert.equal(path,'/api/base');
+    calls++;
+    return {ok:calls!==1,status:503,json:async()=>calls===2?{}:realBase};
+  }, data=>{assert.deepEqual(data,realBase);applied++;});
+  assert.deepEqual(await Promise.all([load(),load()]),[false,false]);
+  assert.equal(calls,1);assert.equal(applied,0);
+  assert.equal(await load(),false);assert.equal(applied,0);
+  assert.deepEqual(await Promise.all([load(),load()]),[true,true]);
+  assert.equal(applied,1);assert.equal(calls,3);
+  assert.equal(await load(),true);assert.equal(calls,3);
+});
+test('map base remains retryable after rendering fails',async()=>{
+  const realBase=JSON.parse(readFileSync(new URL('../lib/data/base.json',import.meta.url),'utf8'));
+  let calls=0;
+  const load=createBaseLoader(async()=>({ok:true,json:async()=>realBase}),()=>{
+    if(++calls===1)throw Error('render failure');
+  });
+  assert.equal(await load(),false);
+  assert.equal(await load(),true);
+  assert.equal(calls,2);
 });

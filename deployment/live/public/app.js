@@ -1,5 +1,5 @@
 "use strict";
-import { level, arrival, position, upperMedian } from './rules.js';
+import { level, arrival, position, upperMedian, createBaseLoader } from './rules.js';
 
 // Vía libre: mapa en vivo y llegadas con retraso
 
@@ -167,20 +167,29 @@ svg.addEventListener("click", (e) => {
   const g = e.target.closest("[data-n]");
   seleccionar(g ? g.dataset.n : null);
 });
+svg.addEventListener("keydown", (e) => {
+  const g = e.target.closest('#capaTrenes [data-n]');
+  if (!g || !['Enter', ' '].includes(e.key)) return;
+  e.preventDefault();
+  seleccionar(g.dataset.n, true);
+});
 
 // ---------- Datos ----------
 let BASE = null, D = { trenes: [], est: {}, incidencias: [], fuentes: {} }, redVersion = null;
 const nodos = new Map(); // n -> { g, x, y, tx, ty }
 let seleccion = null;
 
-async function cargarBase() {
-  BASE = await request("/api/base").then((r) => r.json());
-  for (const k of ["fra", "and", "mar", "prt"]) el("path", { d: BASE.land[k], fill: "var(--tierra2)", stroke: "var(--frontera)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, capa.base);
-  el("path", { d: BASE.land.esp, fill: "var(--tierra)", stroke: "var(--frontera)", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" }, capa.base);
+const cargarBase = createBaseLoader(request, base => {
+  const fragment = document.createDocumentFragment();
+  for (const k of ["fra", "and", "mar", "prt"]) el("path", { d: base.land[k], fill: "var(--tierra2)", stroke: "var(--frontera)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, fragment);
+  el("path", { d: base.land.esp, fill: "var(--tierra)", stroke: "var(--frontera)", "stroke-width": 1.2, "vector-effect": "non-scaling-stroke" }, fragment);
   const linea = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join("");
-  el("path", { d: BASE.corr.map(linea).join(""), fill: "none", stroke: "var(--via)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }, capa.base);
-  for (const p of BASE.principales) el("rect", { class: "ciudad", "data-x": p.x, "data-y": p.y, fill: "var(--via-av)" }, capa.base);
-}
+  el("path", { d: base.corr.map(linea).join(""), fill: "none", stroke: "var(--via)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }, fragment);
+  for (const p of base.principales) el("rect", { class: "ciudad", "data-x": p.x, "data-y": p.y, fill: "var(--via-av)" }, fragment);
+  capa.base.replaceChildren(fragment);
+  BASE = base;
+  pedirDibujo();
+});
 async function cargarRed() {
   const r = await request("/api/red");
   if (!r.ok) throw new Error("Network HTTP " + r.status);
@@ -193,6 +202,8 @@ let updating = false;
 async function actualizar() {
   if (updating) return;
   updating = true;
+  // Independent of the live feed: a base-map failure is retried on the next refresh.
+  cargarBase();
   try {
     const r = await request("/api/estado");
     if (!r.ok) throw new Error("HTTP " + r.status);
@@ -280,7 +291,7 @@ function pintarTrenes() {
     let o = nodos.get(t.n);
     const nv = nivel(t.ret), md = tipoDe(t.p).id === "md" || rodalies;
     if (!o) {
-      const g = el("g", { class: "tren", "data-n": t.n }, capa.trenes);
+      const g = el("g", { class: "tren", "data-n": t.n, role: "button", tabindex: "0" }, capa.trenes);
       el("circle", { r: md ? 3.2 : 4.4, stroke: "var(--fondo)", "stroke-width": 1.2 }, g);
       o = { g, x: t.x, y: t.y, x0: t.x, y0: t.y };
       nodos.set(t.n, o);
@@ -293,7 +304,9 @@ function pintarTrenes() {
   }
   // los de alta velocidad por encima de los regionales y los más retrasados arriba del todo
   const esMd = (o) => (tipoDe(o.t.p).id === "md" ? 1 : 0);
+  const focus = document.activeElement;
   [...nodos.values()].sort((a, b) => esMd(b) - esMd(a) || a.t.ret - b.t.ret).forEach((o) => capa.trenes.appendChild(o.g));
+  if (focus?.isConnected && capa.trenes.contains(focus) && document.activeElement !== focus) focus.focus({preventScroll:true});
   const ahora = performance.now();
   for (const o of nodos.values()) { o.bx = o.x; o.by = o.y; o.b0 = ahora; }
   arrancarMovimiento();
@@ -510,7 +523,6 @@ addEventListener("resize", () => { aplicarVista(); });
   if(rodalies)$("zTodo").setAttribute("aria-label","Ver toda Catalunya");
   if(rodalies)activos.add("rod");
   aplicarVista();
-  try { await cargarBase(); await cargarRed(); pedirDibujo(); } catch {}
   await actualizar();
   setInterval(() => { if (!document.hidden) actualizar(); }, 20000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) actualizar(); });
