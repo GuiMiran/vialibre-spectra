@@ -15,5 +15,11 @@ Consolidar las dos aportaciones propias del proyecto en un candidato reproducibl
 - AC-037: build limpio, raíz y /rodalies/ navegables; archivos de ensayo no publicados; version.json informa SHA correcto.
 - AC-038: fallo de fuente de posiciones produce error explícito; fallo de retrasos deja desconocidos; proxy rechaza rutas ajenas, y el horario de 010 no se modifica.
 - AC-039: comprobar manualmente ambas vistas en preview con feeds reales, frescura, fuente, navegación, estimación y datos faltantes; verificar commit SHA contra version.json y contrastar CI.
+
+### Aclaración de revisión del candidato (AC-037 / AC-038)
+- Nacional: resolver primero la parada indicada por el vehículo, o la primera parada publicada en la actualización si el vehículo no la indica. Usar esa misma parada para contrastar el itinerario y localizar su actualización. Sin coincidencia, la hora y el retraso específicos de parada quedan desconocidos; un retraso publicado a nivel de viaje sigue siendo válido.
+- Nacional: todo marcador visible debe ser operable con teclado (Enter/Espacio) y tener nombre accesible, incluso sin retraso conocido. El foco debe seguir siendo visible tras la actualización.
+- Nacional: si la cartografía base falla, reintentar en la siguiente actualización programada sin duplicar la capa y sin impedir mostrar datos de trenes. No confirmar una base inválida o parcialmente pintada.
+
 ## Fuera de alcance
 Merge, despliegue productivo, cambios en cuentas, seguridad operativa ferroviaria, predicción de accidentes, integrar visualización de alertas oficiales.
