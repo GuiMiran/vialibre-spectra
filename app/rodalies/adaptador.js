@@ -4,6 +4,7 @@
  * construye el contrato OP-001..OP-003 a partir de base-cat.json y del relé (OP-006).
  * Reglas: BR-021..BR-028, BR-030, INV-011, FR-006..FR-011, FR-014. Ver app/TRAZA.md.
  * Paquete 010 (capa 15): horario del día y retraso estimado, BR-032..BR-036, INV-013/014, FR-041..FR-044.
+ * Paquete 011 (capa 15): retrasos incoherentes, BR-038, BR-039, INV-015, FR-046..FR-048.
  */
 (function (raiz) {
   'use strict';
@@ -17,6 +18,12 @@
   var HORARIO_TTL_MS = 60 * 60 * 1000;      // BR-032: se reutiliza 1 h
   var HORARIO_GRACIA_MS = 1000;             // espera máxima del primer pintado por un horario en camino
   var HORARIO_REINTENTO_MS = 5 * 60 * 1000; // sin horario o de otro día: se vuelve a pedir como mucho cada 5 min (DUDAS P10-03)
+  // Paquete 011: única tabla de umbrales de coherencia del retraso (minutos)
+  var COHERENCIA = {
+    margenFinViajeMin: 120,   // BR-038 / FR-046: llegada prevista > última programada del viaje + 120 min
+    retrasoMaxMin: 240,       // BR-039 / FR-047: retraso > 240 min
+    adelantoMaxMin: -30       // BR-039 / FR-047: retraso < −30 min
+  };
 
   function num(v) { return typeof v === 'number' && isFinite(v); }
   // GTFS-RT en JSON codifica los uint64 como cadena: se aceptan ambos.
@@ -108,8 +115,9 @@
       /^\d{8}$/.test(String(horario.fecha)) && String(horario.fecha) === fechaMadrid(ahoraMs));
   }
 
-  // BR-034: retraso estimado en minutos, o null si no se puede (sin horario válido, viaje, parada o hora)
-  function retrasoEstimado(tu, horario, medianoche) {
+  // BR-034: estimación con el horario del día, o null si no se puede (sin horario válido, viaje, parada o hora).
+  // Devuelve { min, incoherente }: `incoherente` aplica BR-038 / FR-046 (viaje ya terminado según el horario).
+  function estimar(tu, horario, medianoche) {
     if (!horario || medianoche == null || !tu) return null;
     var tripId = tu.trip && tu.trip.tripId;
     var viaje = tripId != null ? horario.viajes[tripId] : null;
@@ -120,7 +128,26 @@
     var arr = stu.arrival ? entero(stu.arrival.time) : null;
     if (!num(prog) || !num(arr)) return null;
     var programadaS = medianoche / 1000 + prog;
-    return Math.round((arr - programadaS) / 60);
+    // BR-038: última llegada programada del viaje = el mayor horario de sus paradas
+    var ultima = null;
+    Object.keys(viaje).forEach(function (k) {
+      var v = entero(viaje[k]);
+      if (num(v) && (ultima === null || v > ultima)) ultima = v;
+    });
+    var ultimaS = medianoche / 1000 + ultima;
+    return {
+      min: Math.round((arr - programadaS) / 60),
+      incoherente: arr - ultimaS > COHERENCIA.margenFinViajeMin * 60
+    };
+  }
+  function retrasoEstimado(tu, horario, medianoche) {
+    var e = estimar(tu, horario, medianoche);
+    return e ? e.min : null;
+  }
+
+  // BR-039 / FR-047: tope absoluto sobre el retraso en minutos tal como se mostraría
+  function fueraDeTope(min) {
+    return min > COHERENCIA.retrasoMaxMin || min < COHERENCIA.adelantoMaxMin;
   }
 
   // BR-021 / FR-006
@@ -202,13 +229,18 @@
       var color = st.lineas && st.lineas[et.lin] && st.lineas[et.lin].color;
       if (color) t.color = color;
 
-      // BR-024 / BR-035: manda el `delay` publicado; si falta, BR-034 con el horario del día
+      // BR-024 / BR-035: manda el `delay` publicado; si falta, BR-034 con el horario del día.
+      // BR-038 / BR-039 / FR-048: un retraso incoherente no se publica como `ret` (INV-015).
       var tu = trip.tripId != null ? porViaje[trip.tripId] : null;
       var delay = tu ? entero(tu.delay) : null;
-      if (num(delay)) t.ret = Math.round(delay / 60);
-      else {
-        var est10 = hValido ? retrasoEstimado(tu, horario, medianoche) : null;
-        if (num(est10)) { t.ret = est10; t.retEstimado = true; }
+      if (num(delay)) {
+        var pub = Math.round(delay / 60);
+        if (fueraDeTope(pub)) t.retIncoherente = true;            // BR-039
+        else t.ret = pub;
+      } else {
+        var est10 = hValido ? estimar(tu, horario, medianoche) : null;
+        if (est10 && (est10.incoherente || fueraDeTope(est10.min))) t.retIncoherente = true;   // BR-038 / BR-039
+        else if (est10) { t.ret = est10.min; t.retEstimado = true; }
         else t.retDesconocido = true;                             // FR-043 / INV-011
       }
 
@@ -297,6 +329,7 @@
     adaptar: adaptar, base: base, red: red,
     proyectar: proyectar, esRodalies: esRodalies, partesEtiqueta: partesEtiqueta, hhmmMadrid: hhmmMadrid,
     numeroTren: numeroTren, fechaMadrid: fechaMadrid, medianocheMadrid: medianocheMadrid, horarioValido: horarioValido,
+    retrasoEstimado: retrasoEstimado, COHERENCIA: COHERENCIA,
     HORARIO_URL: HORARIO_URL,
     PRODUCTO: PRODUCTO, RED_VERSION: RED_VERSION
   };
