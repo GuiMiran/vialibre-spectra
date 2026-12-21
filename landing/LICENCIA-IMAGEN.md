@@ -1,0 +1,1 @@
+`fondo-tren.jpg`: recorte en duotono azul de la imagen de marca «Vía Libre · SPECTRA» aportada por el propietario (Guido Miranda) el 2026-12-18; generada con IA. Uso decorativo como marca de agua en la portada.
