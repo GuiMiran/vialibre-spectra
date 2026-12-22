@@ -1,0 +1,40 @@
+{
+  "nota": "Cada cifra de landing/index.html ([data-cifra]) y cómo comprobarla en el repositorio (FR-052).",
+  "cifras": {
+    "capas": {
+      "valor": 16,
+      "fuente": ".spectra/",
+      "comprobacion": "número de ficheros .md en .spectra/"
+    },
+    "paquetes": {
+      "valor": 9,
+      "fuente": "specs/",
+      "comprobacion": "número de directorios specs/NNN-*/ con spec.md"
+    },
+    "criterios": {
+      "valor": 47,
+      "fuente": ".spectra/11-acceptance-criteria.md, .spectra/13-vigilancia.md, specs/*/spec.md",
+      "comprobacion": "identificadores AC-NNN distintos"
+    },
+    "baterias": {
+      "valor": 7,
+      "fuente": "ensayo/",
+      "comprobacion": "número de directorios ensayo/evaluator*/"
+    },
+    "trenes": {
+      "valor": 124,
+      "fuente": "specs/010-retrasos-rodalies/evidence.md",
+      "comprobacion": "trenes de Rodalies observados en producción el 2026-12-18 a las 14:13 (documentado en specs/011-retraso-incoherente/spec.md)"
+    },
+    "refresco": {
+      "valor": 20,
+      "fuente": ".spectra/03-business-rules.md",
+      "comprobacion": "BR-005: turno de actualización de 20 s"
+    },
+    "lineas": {
+      "valor": 18,
+      "fuente": "app/rodalies/data/base-cat.json",
+      "comprobacion": "número de claves de lineas"
+    }
+  }
+}

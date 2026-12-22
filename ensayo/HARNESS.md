@@ -55,3 +55,17 @@ El horario se lee de `VIALIBRE_CONFIG.horario` (por defecto la URL de raw.github
 |---|---|
 | `marcador` | Además `data-ret-incoherente="true"` cuando el retraso es incoherente (BR-038/BR-039) |
 | `incoherentes` | Texto «N con dato incoherente»; oculto o vacío si N = 0 |
+
+## Ampliación paquete 012 · landing
+| testid | Qué es |
+|---|---|
+| `cta-demo` | Enlace a `/rodalies/` (Rodalies en vivo) |
+| `cta-espana` | Enlace a `/espana/` (AV, larga y media distancia en vivo) |
+| `cta-repo` | Enlace al repositorio |
+| `funcion` | Una tarjeta por cosa que hace la app |
+| `problema` | Una tarjeta por problema del caso de estudio (4), cada una con un enlace a su evidencia |
+| `limites` | Bloque «Lo que no es» |
+| `atribucion` | Bloque de datos y créditos |
+| `[data-cifra]` | Cada cifra; su clave está en `landing/cifras.json` |
+
+La landing es `landing/index.html`; `scripts/build-preview.mjs` la publica en `/`, la vista nacional en `/espana/` y Rodalies en `/rodalies/`.

@@ -42,17 +42,20 @@ test('FR-048 national timetable of another Madrid service date cannot supply rou
   assert.deepEqual(currentMetadata(now,sample).trips,{});
   assert.deepEqual(currentMetadata(now,{...sample,generatedAt:'2026-12-17T23:59:00Z'}).trips,sample.trips);
 });
-test('AC-037 build contains two views, no public fixtures, and exact SHA',()=>{
+test('AC-037 (ampliado por 012) build contains landing and two views, no public fixtures, and exact SHA',()=>{
   const sha='abcdef0123456789abcdef0123456789abcdef01';
   execFileSync(process.execPath,['scripts/build-preview.mjs'],{env:{...process.env,VERCEL:'1',VERCEL_GIT_COMMIT_SHA:sha}});
   const read=p=>readFileSync('dist/'+p,'utf8');
   assert.equal(JSON.parse(read('version.json')).sha,sha);
   assert.match(read('index.html'),/href="\/rodalies\/"/);
-  assert.match(read('rodalies/index.html'),/href="\.\.\//);
+  assert.match(read('index.html'),/href="\/espana\/"/);
+  assert.match(read('espana/index.html'),/href="\/rodalies\/"/);
+  assert.match(read('espana/index.html'),/id="nationTab" href="\/espana\/"/);
+  assert.match(read('rodalies/index.html'),/href="\.\.\/espana\/"/);
   assert.match(read('rodalies/index.html'),/config-vercel\.js/);
   assert.match(read('rodalies/config-vercel.js'),/location\.origin \+ '\/api'/);
   assert.match(read('shared/app.js'),/mediana === null \? '—'/);
   assert.match(read('rodalies/adaptador.js'),/horarioValido/);
   for (const p of ['ensayo','fixtures','demo','dev-server.js','metadata.json.gz','test'])assert.equal(existsSync('dist/'+p),false);
-  assert.deepEqual(readdirSync('dist').sort(),['app.js','index.html','rodalies','rules.js','shared','style.css','version.json']);
+  assert.deepEqual(readdirSync('dist').sort(),['captura-rodalies.jpg','espana','fondo-tren.jpg','index.html','rodalies','shared','version.json']);
 });

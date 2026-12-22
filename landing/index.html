@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vía Libre · trenes de Renfe en vivo</title>
+<meta name="description" content="Mapa en vivo de los trenes de AVE, larga y media distancia de España y de Rodalies de Catalunya con su retraso, llegadas con retraso por línea y ficha de cada tren, con datos abiertos de Renfe. Construido por agentes de IA a partir de especificaciones SPECTRA y verificado de forma independiente.">
+<meta name="theme-color" content="#121D32">
+<meta property="og:image" content="fondo-tren.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#121D32;--noche2:#0C1424;--pizarra:#2D3E62;--pizarra2:#1F2B40;--ambar:#EBC13D;--turquesa:#3CC9B0;--tinta:#E9EEF6;--suave:#A9B6CB;--linea:rgba(233,238,246,.12)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noche);color:var(--tinta);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0}
+.envoltura{max-width:1180px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>if(new URLSearchParams(location.search).get("scope")==="rodalies")location.replace("/rodalies/");</script>
+</head>
+<body>
+
+<style>
+.portada{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,var(--noche2),var(--noche));border-bottom:1px solid var(--linea)}
+.portada::before{content:"";position:absolute;inset:0;z-index:-2;background:url(fondo-tren.jpg) 70% 60%/cover no-repeat;opacity:.62}
+.portada::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(900px 480px at 85% 8%,rgba(60,201,176,.14),transparent 60%),linear-gradient(90deg,rgba(12,20,36,.95) 0%,rgba(12,20,36,.78) 40%,rgba(18,29,50,.28) 72%,rgba(18,29,50,.35) 100%),linear-gradient(180deg,rgba(12,20,36,.55),rgba(18,29,50,.2) 55%,var(--noche) 100%)}
+@media (max-width:860px){.portada::after{background:linear-gradient(180deg,rgba(12,20,36,.9),rgba(12,20,36,.78) 60%,var(--noche))}}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.marca{display:flex;align-items:center;gap:10px;font-family:Archivo,sans-serif;font-weight:800;letter-spacing:.01em}
+.marca span{color:var(--ambar)}
+.barra a.mini{font-size:14px;color:var(--suave);text-decoration:none;border:1px solid var(--linea);padding:8px 14px;border-radius:999px}
+.barra a.mini:hover{color:var(--tinta);border-color:var(--suave)}
+.heroe{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:36px 0 64px}
+.heroe h1{font-size:clamp(38px,6vw,64px);font-weight:800}
+.heroe h1 em{font-style:normal;color:var(--ambar)}
+.subtitulo{font-family:Archivo,sans-serif;font-weight:600;font-size:clamp(18px,2.2vw,22px);color:var(--turquesa);margin:14px 0 18px}
+.lead{font-size:18px;color:var(--suave);max-width:560px;margin:0 0 28px}
+.lead b{color:var(--tinta);font-weight:600}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.cta.primaria{background:var(--ambar);color:#1A1406}
+.cta.secundaria{border:1px solid var(--suave);color:var(--tinta)}
+.vivo{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1A1406;box-shadow:0 0 0 4px rgba(26,20,6,.18)}
+.etiqueta [data-cifra]{padding:0;border:0;background:none;font:inherit;color:inherit}
+.etiqueta{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:7px 14px;border-radius:999px;background:rgba(60,201,176,.12);border:1px solid rgba(60,201,176,.45);color:var(--turquesa);font-weight:600;font-size:14px}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--turquesa);box-shadow:0 0 0 0 rgba(60,201,176,.6);animation:latido 2s infinite}
+@keyframes latido{70%{box-shadow:0 0 0 10px rgba(60,201,176,0)}100%{box-shadow:0 0 0 0 rgba(60,201,176,0)}}
+.heroe{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr)}
+.pantalla{margin:0;border-radius:16px;overflow:hidden;border:1px solid rgba(233,238,246,.18);background:#0C1424;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px rgba(45,62,98,.35)}
+.marco{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#1A2436;border-bottom:1px solid var(--linea);font-size:12px;color:var(--suave)}
+.marco i{width:10px;height:10px;border-radius:50%;background:#3A4A66}.marco i:first-child{background:#E5675A}.marco i:nth-child(2){background:var(--ambar)}.marco i:nth-child(3){background:var(--turquesa)}
+.marco span{margin-left:10px}
+.pantalla img{display:block;width:100%;height:auto}
+.pantalla figcaption{padding:8px 14px;font-size:12px;color:var(--suave);background:#0C1424}
+@media (max-width:860px){.heroe{grid-template-columns:1fr;padding-top:12px}}
+</style>
+<header class="portada">
+  <div class="envoltura">
+    <nav class="barra" aria-label="Principal">
+      <div class="marca" aria-label="Vía Libre SPECTRA">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#2D3E62"/><path d="M8 21 14 6l6 15M10.5 15h7" stroke="#EBC13D" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Vía Libre <span>·</span> SPECTRA
+      </div>
+      <a class="mini" data-testid="cta-repo" href="https://github.com/GuiMiran/vialibre-spectra" rel="noopener">Código y especificaciones</a>
+    </nav>
+    <div class="heroe">
+      <div>
+        <p class="etiqueta"><span class="punto" aria-hidden="true"></span><span>Datos reales de Renfe · actualizados cada <span data-cifra="refresco">20</span>&nbsp;s</span></p>
+        <h1>¿Dónde está <em>tu tren</em>?</h1>
+        <p class="lead">Los trenes de <b>AVE, larga y media distancia</b> de toda España y los de <b>Rodalies de Catalunya</b> en un mapa, con el <b>retraso de cada uno</b>, las llegadas con retraso y la ficha de cada tren. Datos abiertos de Renfe, gratis, sin registro y en el móvil.</p>
+        <div class="ctas">
+          <a class="cta primaria" data-testid="cta-demo" href="/rodalies/"><span class="vivo" aria-hidden="true"></span>Rodalies en vivo</a>
+          <a class="cta secundaria" data-testid="cta-espana" href="/espana/">AVE y larga distancia</a>
+        </div>
+      </div>
+      <figure class="pantalla">
+        <div class="marco" aria-hidden="true"><i></i><i></i><i></i><span>Rodalies en vivo</span></div>
+        <img src="captura-rodalies.jpg" width="2160" height="1290" alt="La app Rodalies en vivo: mapa de Cataluña con los trenes por línea, la lista de trenes con más retraso y la ficha de un tren R2 con 35 minutos de retraso estimado con el horario oficial">
+        <figcaption>Captura de la app con una grabación real de Renfe del 18/12/2026, reproducida en local.</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<style>
+.funciones{padding:72px 0 56px}
+.rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.funcion{padding:22px;border-radius:18px;background:var(--pizarra2);border:1px solid var(--linea)}
+.funcion svg{width:40px;height:40px;margin-bottom:12px}
+.funcion h3{font-size:19px;margin-bottom:6px}
+.funcion p{margin:0;color:var(--suave);font-size:15px}
+@media (max-width:900px){.rejilla{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.rejilla{grid-template-columns:1fr}}
+</style>
+<section class="seccion funciones" id="que-hace">
+  <div class="envoltura">
+    <h2>Qué puedes hacer</h2>
+    <p class="intro">Dos mapas en vivo con datos abiertos de Renfe: España (AVE, larga y media distancia) y Rodalies de Catalunya. Siempre dicen de qué hora es cada dato.</p>
+    <div class="rejilla">
+      <article class="funcion" data-testid="funcion"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2D3E62"/><path d="M9 28c6-2 8-12 14-13s6 6 9 4" stroke="#3CC9B0" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="23" cy="15" r="4" fill="#EBC13D"/></svg><h3>Ver los trenes en el mapa</h3><p>La última posición publicada por Renfe de cada tren de AVE, larga y media distancia en España y de cada tren de Rodalies, con la hora de esa posición.</p></article>
+      <article class="funcion" data-testid="funcion"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2D3E62"/><circle cx="20" cy="20" r="10" stroke="#EBC13D" stroke-width="3" fill="none"/><path d="M20 14v7l5 3" stroke="#EBC13D" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h3>Saber cuánto retraso lleva</h3><p>El retraso publicado por Renfe; en Rodalies, si no lo publica, se estima con el horario oficial del día. La ficha te dice de dónde sale.</p></article>
+      <article class="funcion" data-testid="funcion"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2D3E62"/><path d="M11 13h18M11 20h18M11 27h12" stroke="#A9B6CB" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="27" r="3" fill="#E5675A"/></svg><h3>Ver las llegadas con retraso</h3><p>Los trenes con 5 minutos o más, ordenados de mayor a menor, con su línea y destino, y los totales siempre a la vista.</p></article>
+      <article class="funcion" data-testid="funcion"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2D3E62"/><rect x="10" y="10" width="20" height="20" rx="4" stroke="#3CC9B0" stroke-width="3" fill="none"/><path d="M15 17h10M15 23h6" stroke="#3CC9B0" stroke-width="3" stroke-linecap="round"/></svg><h3>Abrir la ficha de un tren</h3><p>Línea, número, próxima estación y hora prevista de llegada, velocidad y la hora de la última posición.</p></article>
+      <article class="funcion" data-testid="funcion"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2D3E62"/><path d="M9 30 17 18l6 6 8-14" stroke="#7DBCEC" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Ver el recorrido de cada línea</h3><p>En Rodalies, pulsa cualquiera de las <span data-cifra="lineas">18</span> líneas, de la R1 a la RT2, para resaltar su trazado sobre el mapa.</p></article>
+      <article class="funcion" data-testid="funcion"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2D3E62"/><path d="M20 9 31 29H9Z" stroke="#EBC13D" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M20 17v6M20 26v.5" stroke="#EBC13D" stroke-width="3" stroke-linecap="round"/></svg><h3>Fiarte de lo que ves</h3><p>Cada vista dice de qué hora son los datos y no inventa un retraso cuando falta. En Rodalies, los retrasos imposibles del feed se descartan y se cuentan, y las anomalías se señalan para revisión humana.</p></article>
+    </div>
+  </div>
+</section>
+
+<style>
+.cifras{border-bottom:1px solid var(--linea);background:var(--noche2)}
+.cifras ul{list-style:none;margin:0;padding:28px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.cifras li{border-left:3px solid var(--pizarra);padding-left:14px}
+.cifras b{display:block;font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(30px,4vw,42px);line-height:1;color:var(--tinta)}
+.cifras span{font-size:14px;color:var(--suave)}
+.cifras li:last-child{border-color:var(--ambar)}
+@media (max-width:860px){.cifras ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="cifras" aria-label="Cómo está hecho, en cifras comprobables en el repositorio">
+  <div class="envoltura">
+    <ul>
+      <li><b data-cifra="capas">16</b><span>capas de especificación SPECTRA</span></li>
+      <li><b data-cifra="paquetes">9</b><span>cambios gobernados con Spec Kit</span></li>
+      <li><b data-cifra="criterios">47</b><span>criterios de aceptación</span></li>
+      <li><b data-cifra="baterias">7</b><span>baterías de evaluación independiente</span></li>
+      <li><b data-cifra="trenes">124</b><span>trenes reales observados a mediodía</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.seccion{padding:72px 0}
+.seccion h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:12px}
+.intro{color:var(--suave);max-width:680px;margin:0 0 32px;font-size:17px}
+.eyebrow-sec{color:var(--turquesa);font-weight:600;margin:0 0 6px}
+.problemas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.problema{background:var(--pizarra2);border:1px solid var(--linea);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.problema h3{font-size:21px;font-weight:800}
+.problema .pregunta{color:var(--ambar);font-weight:600;font-size:15px;margin:0}
+.problema p{margin:0;color:var(--tinta)}
+.problema a{margin-top:auto;color:var(--turquesa);font-weight:600;text-decoration:none;font-size:15px}
+.problema a:hover{text-decoration:underline}
+@media (max-width:760px){.problemas{grid-template-columns:1fr}}
+</style>
+<section class="seccion" id="construido">
+  <div class="envoltura">
+    <p class="eyebrow-sec">Caso de estudio · ingeniería agéntica</p>
+    <h2>Cómo está construido</h2>
+    <p class="intro">La app la han escrito agentes de IA a partir de especificaciones. Generar código con IA es fácil. Lo difícil es saber que hace lo que se pidió, que el siguiente cambio no rompe nada y que aguanta datos reales. Estas son las cuatro preguntas que responde el proyecto, cada una con su evidencia.</p>
+    <div class="problemas">
+      <article class="problema" data-testid="problema">
+        <p class="pregunta">«¿Cumple lo que pedí?»</p>
+        <h3>Verificación independiente</h3>
+        <p>Cada cambio tiene criterios de aceptación. Un agente evaluador que no ve el código escribe pruebas de caja negra con datos propios, y antes de usarlas comprueba que detectan versiones defectuosas a propósito.</p>
+        <a href="https://github.com/GuiMiran/vialibre-spectra/blob/main/ensayo/evaluator3/NOTAS.md" rel="noopener">Ver una batería y sus mutantes →</a>
+      </article>
+      <article class="problema" data-testid="problema">
+        <p class="pregunta">«¿De dónde sale esta línea de código?»</p>
+        <h3>Trazabilidad SPECTRA</h3>
+        <p>Cada requisito se enlaza con su regla de negocio, el código que la implementa, la prueba que la comprueba y el resultado. Las dudas del agente constructor quedan registradas, no se resuelven en silencio.</p>
+        <a href="https://github.com/GuiMiran/vialibre-spectra/blob/main/specs/010-retrasos-rodalies/evidence.md" rel="noopener">Ver una matriz de trazas →</a>
+      </article>
+      <article class="problema" data-testid="problema">
+        <p class="pregunta">«¿El siguiente cambio rompe lo anterior?»</p>
+        <h3>Puerta en CI y regresión</h3>
+        <p>Ningún código entra sin su paquete de Spec Kit aprobado antes. La regresión completa corre en cada pull request: un cambio que rompía 10 criterios, entre ellos el aviso de límites de seguridad, se detectó y se corrigió antes de publicarse.</p>
+        <a href="https://github.com/GuiMiran/vialibre-spectra/blob/main/specs/009-corregir-regresion-mapa/evidence.md" rel="noopener">Ver el caso de la regresión →</a>
+      </article>
+      <article class="problema" data-testid="problema">
+        <p class="pregunta">«¿Y con datos reales?»</p>
+        <h3>Datos sucios bajo control</h3>
+        <p>Cuando Renfe no publica retrasos (el 18/12/2026 no publicó ninguno), se estiman con el horario oficial del día. Cuando el feed manda viajes caducados, el retraso imposible se descarta y se cuenta. Las anomalías se proponen como avisos con evidencia para que decida una persona.</p>
+        <a href="https://github.com/GuiMiran/vialibre-spectra/blob/main/specs/011-retraso-incoherente/spec.md" rel="noopener">Ver cómo se trataron los datos reales →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+.flujo{background:linear-gradient(180deg,var(--noche),var(--noche2));border-top:1px solid var(--linea)}
+.pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:paso}
+.pasos li{position:relative;padding:22px 20px 20px;border-radius:16px;background:rgba(45,62,98,.35);border:1px solid var(--linea)}
+.pasos li::before{counter-increment:paso;content:counter(paso);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pizarra);color:var(--ambar);font-family:Archivo,sans-serif;font-weight:800;margin-bottom:12px}
+.pasos h3{font-size:19px;margin-bottom:6px}
+.pasos p{margin:0;color:var(--suave);font-size:15px}
+.pasos li:last-child::before{background:var(--turquesa);color:var(--noche)}
+@media (max-width:860px){.pasos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.pasos{grid-template-columns:1fr}}
+</style>
+<section class="seccion flujo" id="como">
+  <div class="envoltura">
+    <h2>Cómo se construye</h2>
+    <p class="intro">El mismo ciclo para cada cambio, con un rol distinto en cada paso.</p>
+    <ol class="pasos">
+      <li><h3>Especificar</h3><p>Reglas, invariantes, contratos y criterios en capas SPECTRA; el cambio, en un paquete de Spec Kit confirmado antes del código.</p></li>
+      <li><h3>Construir</h3><p>Un agente constructor con contexto mínimo implementa solo lo especificado y registra sus dudas.</p></li>
+      <li><h3>Demostrar</h3><p>Un agente evaluador, sin ver el código, escribe y valida las pruebas. La puerta en CI exige orden, trazas y verde.</p></li>
+      <li><h3>Vigilar</h3><p>En producción, un vigilante propone avisos con evidencia sobre el feed real. Decide una persona.</p></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.limites{padding:56px 0 64px}
+.caja{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;border:1px solid rgba(235,193,61,.45);background:rgba(235,193,61,.06);border-radius:18px;padding:28px}
+.caja h2{font-size:26px;margin-bottom:10px;color:var(--ambar)}
+.caja ul{margin:0;padding-left:20px;color:var(--tinta)}
+.caja li{margin-bottom:6px}
+.caja p{margin:0;color:var(--suave);font-size:15px}
+@media (max-width:760px){.caja{grid-template-columns:1fr}}
+</style>
+<section class="limites">
+  <div class="envoltura">
+    <div class="caja">
+      <div data-testid="limites">
+        <h2>Lo que no es</h2>
+        <ul>
+          <li>No es una aplicación oficial de Renfe, Adif ni Rodalies.</li>
+          <li>No es un sistema de seguridad ferroviaria: no actúa sobre la circulación ni sustituye a ASFA, ERTMS ni a los centros de control.</li>
+          <li>Los retrasos estimados son una estimación con datos públicos, no información oficial.</li>
+          <li>Los agentes son un mismo modelo de IA con contextos separados; la infraestructura de verificación la escribió el orquestador.</li>
+        </ul>
+      </div>
+      <div data-testid="atribucion">
+        <h2>Datos y créditos</h2>
+        <p>Datos en tiempo real y horarios: Renfe Data (CC BY 4.0). Límites provinciales: © Instituto Geográfico Nacional (CC BY 4.0). Costas: Natural Earth. Producto de referencia: Vía libre, de Álvaro Hernández; no se reutiliza su código.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pie{border-top:1px solid var(--linea);padding:28px 0;color:var(--suave);font-size:14px}
+.pie .envoltura{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+.pie a{color:var(--tinta);text-decoration:none;margin-left:16px}
+.pie a:hover{color:var(--ambar)}
+</style>
+<footer class="pie">
+  <div class="envoltura">
+    <span>Guido Miranda · Spec-Driven Agentic QA</span>
+    <span><a href="https://www.linkedin.com/in/guidomiranda" rel="noopener">LinkedIn</a><a href="https://github.com/GuiMiran" rel="noopener">GitHub</a><a href="https://guimiran.github.io/spectra/" rel="noopener">SPECTRA</a></span>
+  </div>
+</footer>
+</body>
+</html>
