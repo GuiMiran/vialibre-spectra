@@ -42,6 +42,20 @@ jobs:
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/gtfs-ld.zip" https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip
           node ensayo/scripts/horario-nacional.mjs "$RUNNER_TEMP/gtfs-ld.zip" "$FECHA" "$RUNNER_TEMP/salida/horario-nacional.json.gz" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$(stat -c %s "$RUNNER_TEMP/salida/horario-nacional.json.gz")" -lt 1048576 || { rm -f "$RUNNER_TEMP/salida/horario-nacional.json.gz"; exit 1; }
+      - name: Conservar el último horario nacional si hoy no se pudo generar
+        # La rama se sustituye entera: sin esto, un fallo borraría el anterior. El servidor comprueba su fecha antes de usarlo (BR-043)
+        if: github.event_name != 'pull_request'
+        run: |
+          F="$RUNNER_TEMP/salida/horario-nacional.json.gz"
+          if [ ! -s "$F" ]; then
+            rm -f "$F"
+            if curl -fsSL --retry 3 -o "$RUNNER_TEMP/anterior.gz" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/datos-horario/horario-nacional.json.gz" && gzip -t "$RUNNER_TEMP/anterior.gz"; then
+              mv "$RUNNER_TEMP/anterior.gz" "$F"
+              echo "Horario nacional: se conserva el anterior" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Horario nacional: no hay uno anterior que conservar" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
       - name: Humo en pull request (sin publicar)
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4

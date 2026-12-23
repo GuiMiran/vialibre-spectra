@@ -23,8 +23,8 @@
     },
     "trenes": {
       "valor": 124,
-      "fuente": "specs/010-retrasos-rodalies/evidence.md",
-      "comprobacion": "trenes de Rodalies observados en producción el 2026-12-18 a las 14:13 (documentado en specs/011-retraso-incoherente/spec.md)"
+      "fuente": "specs/011-retraso-incoherente/spec.md",
+      "comprobacion": "trenes de Rodalies observados en producción el 2026-12-18 a las 14:13"
     },
     "refresco": {
       "valor": 20,
