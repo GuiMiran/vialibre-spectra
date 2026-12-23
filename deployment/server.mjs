@@ -31,7 +31,7 @@ export function dailyMetadata(now,horario,source=metadata){
     const [x,y]=project(s.lon,s.lat);
     stations[id]={...s,x,y};
   }
-  return {...source,stations,trips:horario.trips,generatedAt:horario.generatedAt,horarioFecha:horario.fecha};
+  return {...source,stations,trips:horario.trips,generatedAt:horario.generatedAt,cartografiaFecha:source.generatedAt,horarioFecha:horario.fecha};
 }
 export function createHandler(load=createFeedLoader(),clock=Date.now,loadHorario=async()=>null){
   return async function handle(kind,method='GET'){

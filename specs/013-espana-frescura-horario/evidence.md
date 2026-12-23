@@ -11,7 +11,7 @@
 | FR-059 · AC-052 | — | T006 | `landing/index.html`, `landing/cifras.json` | `test/espana-013.test.mjs` | pasa |
 | SC-017 | — | T007 | — | Comprobación manual | pasa en local |
 
-`npm run test:release`: 37 pasan, 0 fallan (26 anteriores y 11 nuevas).
+`npm run test:release`: 39 pasan, 0 fallan (26 anteriores y 13 nuevas).
 
 ## Comprobación con datos reales (2026-12-23, 12:22 CET, servidor local)
 - GTFS de Renfe del 2026-12-23: 1793 viajes (fecha y víspera), 1006 estaciones, 94 994 bytes comprimidos.

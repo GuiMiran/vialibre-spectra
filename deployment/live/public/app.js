@@ -262,7 +262,7 @@ function pintarCabecera() {
   const recent=!sourceFailed&&f.ok&&headerAge!==null&&headerAge<=180;
   $("vivo").className="vivo "+(recent&&fresh>0?"ok":"viejo");
   $("hora").textContent=(sourceFailed?"Conexión interrumpida":!recent?"Fuente antigua o sin hora":fresh?"Fuente actualizada":"Sin posiciones recientes")+" · GPS "+date(f.hora)+(f.horaPublicada?" (hora corregida)":"");
-  $("sourceDetails").textContent=`${D.trenes.length} posiciones publicadas · ${fresh} recientes (≤ 3 min) · ${D.trenes.length-fresh} antiguas o sin hora · ${D.sinPosicion||0} sin GPS · ${D.sinRetraso||0} sin dato de retraso. Fuente: ${f.via||"Renfe"} · Retrasos: ${delay.ok?date(delay.hora)+" / "+(delay.via||"Renfe"):"no disponibles"} · Horario nacional: ${/^\d{8}$/.test(D.horarioFecha||"")?"del "+D.horarioFecha.slice(6)+"/"+D.horarioFecha.slice(4,6):"del día no disponible"}${f.horaPublicada?` · Renfe publicó las posiciones con hora ${date(f.horaPublicada)}; se corrige su desfase horario`:""}`;
+  $("sourceDetails").textContent=`${D.trenes.length} posiciones publicadas · ${fresh} recientes (≤ 3 min) · ${D.trenes.length-fresh} antiguas o sin hora · ${D.sinPosicion||0} sin GPS · ${D.sinRetraso||0} sin dato de retraso. Fuente: ${f.via||"Renfe"} · Retrasos: ${delay.ok?date(delay.hora)+" / "+(delay.via||"Renfe"):"no disponibles"} · Horario nacional: ${/^\d{8}$/.test(D.horarioFecha||"")?"del "+D.horarioFecha.slice(6)+"/"+D.horarioFecha.slice(4,6):"del día no disponible"} · Estaciones: ${D.cartografiaFecha?"datos del "+new Date(D.cartografiaFecha).toLocaleDateString("es-ES",{timeZone:"Europe/Madrid"}):"sin fecha"}${f.horaPublicada?` · Renfe publicó las posiciones con hora ${date(f.horaPublicada)}; se corrige su desfase horario`:""}`;
 }
 
 function pintarTipos() {
