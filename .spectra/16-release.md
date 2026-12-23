@@ -14,3 +14,11 @@
 - INV-016: no se promueve el candidato sin evidencia del commit exacto y revisión humana; conservar producción anterior y evitar merges/despliegues automáticos.
 ## Trazabilidad
 FR-046→BR-038, FR-047→BR-039, FR-048→BR-040/INV-015, FR-049→BR-041, FR-050→INV-016. AC-037/038/039 en specs/011-unificacion-vercel/spec.md.
+
+## Ampliación paquete 013 · vista España
+- BR-042: si la cabecera de `vehicle_positions_LD` va por detrás de su `Last-Modified` HTTP justo la diferencia horaria vigente de Europe/Madrid (margen de −60 a 180 s), se le suma esa diferencia. Se conserva la hora original y la interfaz dice que está corregida. En cualquier otro caso se usa la hora publicada.
+- BR-043: el horario nacional del día se genera cada madrugada desde el GTFS AV/LD/MD de Renfe Data (viajes de la fecha y de la víspera) y se publica en `datos-horario/horario-nacional.json.gz`. Vale si su fecha es la de hoy en Madrid, o la de ayer antes de las 06:00. Precisa BR-040: un viaje solo se asocia por `tripId` exacto.
+- BR-044: sin horario válido, producto e itinerario quedan desconocidos; las posiciones se siguen mostrando.
+- INV-017: ninguna hora corregida se presenta como publicada por Renfe.
+
+FR-055→BR-042/INV-017, FR-056/FR-057→BR-043, FR-058→BR-044. AC-048..AC-052 en specs/013-espana-frescura-horario/spec.md.
