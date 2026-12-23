@@ -78,6 +78,7 @@ Vistas publicadas (`dist/` tras `node scripts/build-preview.mjs`): `/espana/` y 
 | `aviso-uso` | Línea permanente: app no oficial y sin función de seguridad |
 | `sobre-datos` | `<details>` con los datos técnicos y créditos |
 | `nota-estado` | España: día del horario y, si procede, «Hora de Renfe corregida» |
+| `zona-nota` | España: aviso de trenes con retraso cuyo destino no tiene provincia conocida; oculto si no hay |
 | `vigilancia-detalle` | Rodalies: `<details>` con los avisos y su revisión |
 | `marcador` | En España, un `<g>` con `data-n`, `data-nivel` y `data-antiguo` (`true`/`false`) |
 

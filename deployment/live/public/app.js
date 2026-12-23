@@ -1,5 +1,5 @@
 "use strict";
-import { level, arrival, position, upperMedian, createBaseLoader } from './rules.js';
+import { level, arrival, position, upperMedian, horaLocal, sinProvincia, createBaseLoader } from './rules.js';
 
 // Vía libre: mapa en vivo y llegadas con retraso
 
@@ -57,7 +57,6 @@ const durTxt = (m) => (m == null ? "sin dato de retraso" : m === 0 ? "En hora" :
 const CORTOS = { "60000": "Madrid Atocha", "17000": "Madrid Chamartín", "18000": "Madrid Atocha", "10000": "Madrid Príncipe Pío", "71801": "Barcelona Sants", "79400": "Barcelona França", "03216": "València J. Sorolla", "65000": "València Nord", "51003": "Sevilla", "60911": "Alicante", "04040": "Zaragoza", "08223": "Vigo", "31412": "A Coruña", "15100": "León", "15211": "Oviedo", "11511": "San Sebastián", "04307": "Figueres", "87089": "Marsella", "87303": "Lyon", "03309": "Villena AV", "08240": "Medina AV", "60600": "Albacete", "03208": "Cuenca", "04007": "Guadalajara", "08004": "Segovia", "04104": "Camp de Tarragona", "50500": "Córdoba", "54413": "Málaga" };
 const corto = (c) => c == null ? "Sin datos" : CORTOS[c] || (D.est[c]?.n || "estación " + c).split("/")[0].replace(/ - /g, " ").replace(/^(.{24}).+$/, "$1…");
 const tramo = t => !t.sig ? "Sin parada indicada" : !t.ant ? "Parada indicada: " + corto(t.sig) : t.ant === t.sig ? "En " + corto(t.ant) : "Entre " + corto(t.ant) + " y " + corto(t.sig);
-const horaLocal = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }); };
 
 // ---------- Vista y zoom ----------
 const esMovil = () => innerWidth <= 760;
@@ -235,14 +234,14 @@ function pintarTodo() {
 function pintarCabecera() {
   const f = D.fuentes.renfe || {}, delay = D.fuentes.retrasos || {}, hay = D.trenes.length > 0;
   const date = iso => iso ? new Date(iso).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Madrid" }) : "sin hora";
-  const fresh = D.trenes.filter(t => !stale(t)).length, headerAge = age(Date.parse(f.hora)), hora = horaLocal(f.hora) || "--:--";
+  const fresh = D.trenes.filter(t => !stale(t)).length, headerAge = age(Date.parse(f.hora)), hora = horaLocal(f.hora);
   const recent = !sourceFailed && f.ok && headerAge !== null && headerAge <= 180;
   const vivo = recent && fresh > 0, cargando = !sourceFailed && !D.generado;
   $("vivo").dataset.estado = cargando ? "cargando" : vivo ? "vivo" : sourceFailed && !hay ? "sinconexion" : "antiguo";
   $("hora").textContent = cargando ? "Conectando…"
-    : sourceFailed ? (hay ? "Sin conexión. Últimos datos de las " + hora : "Sin conexión. Aún no hay datos.")
+    : sourceFailed ? (hay ? (hora ? "Sin conexión. Últimos datos de las " + hora : "Sin conexión. Se conservan los últimos datos.") : "Sin conexión. Aún no hay datos.")
     : vivo ? "En vivo · Renfe, datos de las " + hora
-    : !hay ? "Renfe no publica posiciones ahora" : "Renfe no actualiza las posiciones. Últimos datos de las " + hora;
+    : !hay ? "Renfe no publica posiciones ahora" : !hora ? "Renfe no indica la hora de las posiciones" : "Renfe no actualiza las posiciones. Últimos datos de las " + hora;
   $("avisoConexion").hidden = !sourceFailed;
   // BR-048: hora corregida (INV-017) y día del horario, siempre a la vista
   const horario = /^\d{8}$/.test(D.horarioFecha || "") ? D.horarioFecha.replace(/(....)(..)(..)/, "$1-$2-$3") : null;
@@ -299,8 +298,9 @@ function pintarTrenes() {
     // BR-046: el GPS antiguo se distingue por la forma (contorno discontinuo), no solo por el color
     const viejo = stale(t);
     o.g.dataset.nivel = CLASE[nv]; o.g.dataset.antiguo = viejo;
-    c.setAttribute("fill", viejo ? "var(--fondo)" : COL[nv]);
-    c.setAttribute("stroke", viejo ? "var(--gris)" : "var(--fondo)");
+    c.setAttribute("fill", COL[nv]);
+    c.setAttribute("stroke", viejo ? "var(--txt)" : "var(--fondo)");
+    c.setAttribute("stroke-width", viejo ? 1.8 : 1.2);
     c.setAttribute("stroke-dasharray", viejo ? "2 1.5" : "none");
     o.g.setAttribute("aria-label", `${(t.producto || NOM_PROD[t.p]) || "Tren"} ${t.number || t.n}, ${durTxt(t.ret)}${viejo ? ", GPS antiguo" : ""}`);
   }
@@ -427,7 +427,7 @@ function etiquetar(u, k, movil) {
     if (!pos) { if (t.n !== seleccion) continue; pos = ops[0]; }
     const g = el("g", { class: "marcador", "data-n": t.n, transform: `translate(${o.x},${o.y}) scale(${u})` }, capa.etiq);
     o.etq = g;
-    el("rect", { x: pos[0], y: pos[1], width: w, height: h, rx: 2, fill: "var(--fondo)", stroke: stale(t) ? "var(--gris)" : COL[nv], "stroke-width": t.n === seleccion ? 2.4 : 1.6 }, g);
+    el("rect", { x: pos[0], y: pos[1], width: w, height: h, rx: 2, fill: "var(--fondo)", stroke: COL[nv], "stroke-dasharray": stale(t) ? "3 2" : "none", "stroke-width": t.n === seleccion ? 2.4 : 1.6 }, g);
     const tx = el("text", { x: pos[0] + 6, y: pos[1] + 13.5, "font-size": 12, fill: "var(--texto)" }, g);
     tx.textContent = t.number||t.n;
     if (t.ret >= 1) { const s = el("tspan", { fill: COL[nv], "font-weight": 700 }, tx); s.textContent = " +" + t.ret; }
@@ -477,6 +477,9 @@ function pintarLista() {
   $("nTotal").textContent = vis.length;
   $("nRet").textContent = vis.filter((t) => t.ret >= 5).length;
   $("medio").textContent = vis.some(t => Number.isFinite(t.ret)) ? upperMedian(vis.map(t => t.ret)) : "—";
+  const fuera = zona === "todo" ? 0 : vis.filter((t) => t.ret >= 5 && sinProvincia(D.est[t.des])).length;
+  $("zonaNota").hidden = !fuera;
+  $("zonaNota").textContent = fuera === 1 ? "1 tren con retraso no se puede situar en una zona: no consta la provincia de su destino." : `${fuera} trenes con retraso no se pueden situar en una zona: no consta la provincia de su destino.`;
   const N = expandida ? ret.length : (esMovil() ? 6 : 12);
   const foco = document.activeElement?.closest?.("#lista [data-n]")?.dataset.n;
   $("lista").innerHTML = ret.slice(0, N).map((t) => {

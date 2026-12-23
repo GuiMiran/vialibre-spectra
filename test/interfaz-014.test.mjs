@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {horaLocal, sinProvincia} from '../deployment/live/public/rules.js';
 
 execFileSync(process.execPath, ['scripts/build-preview.mjs'], {stdio: 'ignore'});
 const read = p => readFileSync('dist/' + p, 'utf8');
@@ -50,4 +51,16 @@ test('AC-058 cada elemento que usa el código de España existe en su página', 
   const ids = new Set([...read('espana/app.js').matchAll(/\$\("([\w-]+)"\)/g)].map(m => m[1]));
   assert.ok(ids.size > 15); for (const id of ids) assert.match(vistas.espana, new RegExp(`id="${id}"`), id);
   assert.match(vistas.espana, /data-testid="zona"/);
+});
+test('AC-054 el GPS antiguo conserva el color de su retraso y cambia solo el contorno', () => {
+  const js = read('espana/app.js');
+  assert.match(js, /c\.setAttribute\("fill", COL\[nv\]\)/); assert.match(js, /"stroke-dasharray", viejo \?/);
+});
+test('AC-056 sin hora publicada no se muestra ninguna hora', () => {
+  for (const v of [null, undefined, '', 0, 'x']) assert.equal(horaLocal(v), '');
+  assert.equal(horaLocal('2026-12-23T11:22:11Z'), '12:22');
+});
+test('AC-058 un destino sin provincia se reconoce y no se le asigna ninguna', () => {
+  for (const e of [undefined, {n: 'Nueva'}, {prov: 'DESCONOCIDO'}]) assert.equal(sinProvincia(e), true);
+  assert.equal(sinProvincia({prov: 'MADRID'}), false);
 });

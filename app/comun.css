@@ -23,7 +23,7 @@
 /* Leyenda y nivel sin dato (BR-046) */
 .leyenda { flex-wrap: wrap; gap: 4px 14px; border-radius: 16px; max-width: calc(100% - 90px); }
 .bola.desconocido { background: var(--gris); }
-.bola.antiguo { background: transparent; border: 2px dashed var(--gris); }
+.bola.antiguo { background: transparent; border: 2px dashed var(--txt); }
 .fd.ret-desconocido dd { color: var(--gris); font-style: italic; }
 .fd-ancha { grid-column: 1 / -1; }
 .nota-desconocido { margin: -6px 0 0; font-size: 12px; color: var(--txt-2); }

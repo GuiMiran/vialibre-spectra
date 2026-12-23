@@ -19,6 +19,14 @@ export function upperMedian(delays) {
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
 }
 
+// Sin hora publicada no se muestra ninguna: new Date(null) sería la 01:00 de 1970.
+export function horaLocal(iso) {
+  const ms = typeof iso === 'string' ? Date.parse(iso) : NaN;
+  return Number.isFinite(ms) ? new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '';
+}
+// Destino que el filtro por zona no puede situar (BR-044: no se deduce la provincia por cercanía).
+export const sinProvincia = estacion => !estacion?.prov || estacion.prov === 'DESCONOCIDO';
+
 // BR-038/040 (capa 16): confirmar la base únicamente tras pintar una respuesta válida.
 export function createBaseLoader(request, apply) {
   let ready = false, pending = null;

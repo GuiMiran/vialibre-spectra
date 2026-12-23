@@ -127,4 +127,5 @@ Cada ambigüedad encontrada en las specs, con la capa afectada y la decisión to
 - P14-01: BR-008 pide recordar «omitir el aviso inicial». En las vistas publicadas no hay aviso que omitir (BR-047); la clave guardada en navegadores antiguos se ignora sin borrarse.
 - P14-02: los dos mapas siguen con código distinto (`app/app.js` y `deployment/live/public/app.js`). Se unifica el aspecto y el significado, no el motor. España etiqueta trenes al acercar; Rodalies no.
 - P14-04: el día del horario se muestra como AAAA-MM-DD en las dos vistas: AC-033 lo comprueba así en Rodalies y el formato debe ser el mismo.
+- P14-05: una estación nueva del horario diario llega sin provincia. No se deduce por cercanía: con la estación conocida más próxima falla en 78 de 995. El filtro por zona avisa de cuántos trenes no puede situar. El 2026-12-23 no había ninguna estación nueva.
 - P14-03: España dibuja la media distancia con un punto algo menor; el color y su significado no cambian.
