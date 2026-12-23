@@ -26,7 +26,8 @@ export function createHorarioLoader(fetchImpl=fetch,clock=Date.now){
         const response=await fetchImpl(HORARIO_URL,{signal:AbortSignal.timeout(4000)});
         if(!response.ok)throw new Error('Horario HTTP '+response.status);
         const data=JSON.parse(gunzipSync(Buffer.from(await response.arrayBuffer())));
-        saved=data;
+        // Una descarga malformada o de otro día no sustituye a un horario ya leído.
+        if(!saved||horarioVigente(data,clock()))saved=data;
         next=clock()+(horarioVigente(data,clock())?HORA:60000);
       }catch{next=clock()+60000;}
       return saved;

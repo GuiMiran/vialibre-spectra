@@ -12,10 +12,10 @@ const SCRIPT = fileURLToPath(new URL('../ensayo/scripts/horario-nacional.mjs', i
 const FILES = {
   'calendar.txt': 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date   \nhoy,1,1,1,1,1,1,1,20261223,20261223\nayer,1,1,1,1,1,1,1,20261222,20261222\nantes,1,1,1,1,1,1,1,20261221,20261221\nbaja,1,1,1,1,1,1,1,20261223,20261223\n',
   'calendar_dates.txt': 'service_id,date,exception_type\nbaja,20261223,2\n',
-  'routes.txt': 'route_id,agency_id,route_short_name\nr,1071,AVE   \n',
-  'trips.txt': 'route_id,service_id,trip_id,trip_headsign,trip_short_name,direction_id,block_id,shape_id,wheelchair_accessible\nr,hoy,T1,,00100,,,,1\nr,ayer,T2,,00200,,,,\nr,antes,T3,,00300,,,,\nr,baja,T4,,00400,,,,\n',
+  'routes.txt': 'route_id,agency_id,route_short_name\nr,1071,"AVE"   \n',
+  'trips.txt': 'route_id,service_id,trip_id,trip_headsign,trip_short_name,direction_id,block_id,shape_id,wheelchair_accessible\nr,hoy,T1,"Madrid, ""Chamartín""",00100,,,,1\nr,ayer,T2,,00200,,,,\nr,antes,T3,,00300,,,,\nr,baja,T4,,00400,,,,\n',
   'stop_times.txt': 'trip_id,arrival_time,departure_time,stop_id,stop_sequence\nT1,25:10:00,25:10:00,b,10\nT1,8:30:00,8:30:00,a,2\nT2,9:00:00,9:00:00,a,1\nT3,9:00:00,9:00:00,a,1\nT4,9:00:00,9:00:00,a,1\n',
-  'stops.txt': 'stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon\na,,Origen,,40.5,-3.6\nb,,Destino,,41.4,2.1\nc,,Sin uso,,1,1\n'
+  'stops.txt': 'stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon\na,,Origen,,40.5,-3.6\nb,,"Destino, Centro",,41.4,2.1\nc,,Sin uso,,1,1\n'
 };
 function gtfs() {
   const d = mkdtempSync(join(tmpdir(), 'gtfs-ld-'));
@@ -31,6 +31,7 @@ test('FR-056 viajes de la fecha y la víspera, paradas ordenadas y bajas excluid
   assert.deepEqual(Object.keys(o.trips).sort(), ['T1', 'T2']);
   assert.deepEqual(o.trips.T1, {n: '00100', product: 'AVE', stops: [['a', '8:30:00'], ['b', '25:10:00']], accessible: true});
   assert.deepEqual(Object.keys(o.stations).sort(), ['a', 'b']);
+  assert.deepEqual(o.stations.b, {n: 'Destino, Centro', lat: 41.4, lon: 2.1});
   assert.match(o.fuente, /CC BY 4\.0/);
 });
 test('FR-056 falla si no hay viajes para la fecha', () => {

@@ -49,6 +49,18 @@ test('AC-051 horario caído, de otra fecha o malformado: posiciones sin clasific
     assert.ok(r.body.trenes.every(t => t.p === 0 && t.ori === null));
   }
 });
+test('AC-051 un horario del día con viajes o estaciones malformados no tumba el estado', async () => {
+  const mal = [{trips: {t: {stops: 'incorrecto'}}}, {trips: {t: null}}, {trips: {t: {stops: [['a', 5]]}}},
+    {stations: {z: null}}, {stations: {z: {n: 'Z', lat: 'x', lon: 1}}}];
+  for (const m of mal) {
+    const r = await estado(async () => ({...horario, ...m}));
+    assert.equal(r.status, 200, JSON.stringify(m)); assert.equal(r.body.trenes.length, 3); assert.equal(r.body.horarioFecha, null);
+  }
+  let bien = true, now = winter;
+  const load = createHorarioLoader(async () => ({ok: true, arrayBuffer: async () => gzipSync(JSON.stringify(bien ? horario : {...horario, stations: {z: null}}))}), () => now);
+  await load(); bien = false; now += 3600000;
+  assert.deepEqual((await load()).stations, horario.stations);
+});
 test('FR-057 la víspera vale solo antes de las 06:00 de Madrid', () => {
   assert.equal(horarioVigente({...horario, fecha: '20261222'}, Date.parse('2026-12-23T04:59:00Z')), true);
   assert.equal(horarioVigente({...horario, fecha: '20261222'}, Date.parse('2026-12-23T05:00:00Z')), false);
