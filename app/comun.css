@@ -4,7 +4,8 @@
 
 /* Selector de red (FR-061) */
 .marca { color: inherit; text-decoration: none; }
-.redes { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--linea); border-radius: 12px; background: var(--bg); }
+.barra { flex-wrap: wrap; }   /* si no caben marca, selector y estado, saltan de línea sin solaparse */
+.redes { flex: none; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--linea); border-radius: 12px; background: var(--bg); }
 .redes a {
   display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 112px; padding: 0 16px;
   border-radius: 9px; color: var(--txt-2); text-decoration: none; font-weight: 600; font-size: 14.5px;

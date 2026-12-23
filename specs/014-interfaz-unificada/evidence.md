@@ -30,6 +30,8 @@ Comprobaciones del constructor el 2026-12-23. No sustituyen a la evaluación ind
 
 Tampoco hay desplazamiento horizontal a 320, 768, 820 y 1024 px. Sin errores de consola en las cuatro medidas principales. Con respuestas simuladas en la prueba: fuente caída, posiciones antiguas, horario ausente y flota vacía muestran su estado propio.
 
+Solapes entre marca, selector, estado, leyenda, líneas y zoom, medidos en 13 anchos de 320 a 1366 px con el mensaje de estado más largo: ninguno.
+
 ## Encontrado durante el cambio
 - El día del horario se probó como DD/MM/AAAA y AC-033 lo rechazó; se mantiene AAAA-MM-DD en las dos vistas (DUDAS P14-04).
 - En Rodalies, los nombres de estación se amontonaban al elegir un tren; ahora aparecen con zoom 5 o más.
