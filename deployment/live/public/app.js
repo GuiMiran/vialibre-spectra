@@ -1,23 +1,21 @@
 "use strict";
-import { level, arrival, position, upperMedian, createBaseLoader } from './rules.js';
+import { level, arrival, position, upperMedian, horaLocal, sinProvincia, createBaseLoader } from './rules.js';
 
 // Vía libre: mapa en vivo y llegadas con retraso
 
-const rodalies = new URLSearchParams(location.search).get("scope") === "rodalies";
-if (rodalies) location.replace("/rodalies/");
-const request = path => fetch(path + (rodalies ? '?scope=rodalies' : ''), {signal:AbortSignal.timeout(16000)});
-let linea = '';
+if (new URLSearchParams(location.search).get("scope") === "rodalies") location.replace("/rodalies/");
+const request = path => fetch(path, {signal:AbortSignal.timeout(16000)});
 let sourceFailed = false;
 const NS = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
-const svg = $("svg");
-const capa = { base: $("capaBase"), red: $("capaRed"), inc: $("capaInc"), trenes: $("capaTrenes"), etiq: $("capaEtiq") };
+const svg = $("mapa");
+const capa = { base: $("capaBase"), red: $("capaRed"), trenes: $("capaTrenes"), etiq: $("capaEtiq") };
 const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const guardado = { leer(k, d) { try { const v = localStorage.getItem("vialibre-spectra." + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, poner(k, v) { try { localStorage.setItem("vialibre-spectra." + k, JSON.stringify(v)); } catch {} } };
 
 // ---------- Tipos de tren (código de producto de Renfe) ----------
-const TIPOS = rodalies ? [{id:"rod",nom:"Rodalies",prod:[30]}] : [
+const TIPOS = [
   { id: "ave", nom: "AVE", prod: [2, 25] },
   { id: "avlo", nom: "Avlo", prod: [28] },
   { id: "avant", nom: "Avant", prod: [3] },
@@ -30,7 +28,7 @@ const TIPOS = rodalies ? [{id:"rod",nom:"Rodalies",prod:[30]}] : [
 ];
 const NOM_PROD = { 2: "AVE", 25: "AVE", 28: "Avlo", 3: "Avant", 11: "Alvia", 10: "Euromed", 13: "Intercity", 4: "Talgo", 5: "Altaria", 7: "Diurno", 8: "Estrella", 9: "Tren Hotel", 24: "AV City", 14: "Andalucía Exprés", 15: "Catalunya Exprés", 16: "Media distancia", 18: "Regional", 19: "Regional Exprés", 20: "TRD" };
 const tipoDe = (p) => TIPOS.find((t) => t.prod && t.prod.includes(p));
-const savedTypes = guardado.leer(rodalies ? "tiposRod" : "tipos", null);
+const savedTypes = guardado.leer("tipos", null);
 const validTypes = TIPOS.filter(t => t.prod).map(t => t.id);
 const activos = new Set(Array.isArray(savedTypes) ? savedTypes.filter(id => validTypes.includes(id)) : validTypes);
 
@@ -51,17 +49,18 @@ const enZona = (codEst) => { const z = ZONAS.find((z) => z.id === zona); if (!z 
 
 // ---------- Utilidades ----------
 const nivel = level;
-const COL = { ok: "#4CC38A", leve: "#F0B429", grave: "#F4603F", info: "#7FA7D6" };
+// BR-046: mismos colores y nombres de nivel que Rodalies (variables de /shared/style.css)
+const COL = { ok: "var(--verde)", leve: "var(--amarillo)", grave: "var(--naranja)", info: "var(--gris)" };
+const CLASE = { ok: "normal", leve: "leve", grave: "grave", info: "desconocido" };
 const addMin = arrival;
-const durTxt = (m) => (m == null ? "Sin dato de retraso" : m <= 0 ? (m < 0 ? `${-m} min adelantado` : "En hora") : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
+const durTxt = (m) => (m == null ? "sin dato de retraso" : m === 0 ? "En hora" : m < 0 ? `${-m} min adelantado` : `${m} min de retraso`);
 const CORTOS = { "60000": "Madrid Atocha", "17000": "Madrid Chamartín", "18000": "Madrid Atocha", "10000": "Madrid Príncipe Pío", "71801": "Barcelona Sants", "79400": "Barcelona França", "03216": "València J. Sorolla", "65000": "València Nord", "51003": "Sevilla", "60911": "Alicante", "04040": "Zaragoza", "08223": "Vigo", "31412": "A Coruña", "15100": "León", "15211": "Oviedo", "11511": "San Sebastián", "04307": "Figueres", "87089": "Marsella", "87303": "Lyon", "03309": "Villena AV", "08240": "Medina AV", "60600": "Albacete", "03208": "Cuenca", "04007": "Guadalajara", "08004": "Segovia", "04104": "Camp de Tarragona", "50500": "Córdoba", "54413": "Málaga" };
 const corto = (c) => c == null ? "Sin datos" : CORTOS[c] || (D.est[c]?.n || "estación " + c).split("/")[0].replace(/ - /g, " ").replace(/^(.{24}).+$/, "$1…");
 const tramo = t => !t.sig ? "Sin parada indicada" : !t.ant ? "Parada indicada: " + corto(t.sig) : t.ant === t.sig ? "En " + corto(t.ant) : "Entre " + corto(t.ant) + " y " + corto(t.sig);
-const horaLocal = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }); };
 
 // ---------- Vista y zoom ----------
 const esMovil = () => innerWidth <= 760;
-const VB0 = () => rodalies ? { x: 690, y: 120, w: 340, h: 310 } : (esMovil() ? { x: 40, y: 10, w: 930, h: 840 } : { x: -90, y: -50, w: 1120, h: 920 });
+const VB0 = () => esMovil() ? { x: 40, y: 10, w: 930, h: 840 } : { x: -90, y: -50, w: 1120, h: 920 };
 let vb = VB0();
 const zoomK = () => VB0().w / vb.w;
 function upx() { const r = svg.getBoundingClientRect(); return Math.max(vb.w / r.width, vb.h / r.height) || 1; }
@@ -104,9 +103,9 @@ function irA(dest, ms = 450) {
 }
 function centrarEn(x, y, k) { const v = VB0(), w = v.w / k, h = v.h / k; irA({ x: x - w / 2, y: y - h / 2, w, h }); }
 
-$("zMas").onclick = () => zoomEn(1.6);
-$("zMenos").onclick = () => zoomEn(1 / 1.6);
-$("zTodo").onclick = () => { siguiendo = null; irA(VB0()); };
+$("zoom-mas").onclick = () => zoomEn(1.6);
+$("zoom-menos").onclick = () => zoomEn(1 / 1.6);
+$("zoom-reset").onclick = () => { siguiendo = null; irA(VB0()); };
 svg.addEventListener("wheel", (e) => {
   e.preventDefault();
   const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
@@ -114,7 +113,7 @@ svg.addEventListener("wheel", (e) => {
 }, { passive: false });
 svg.addEventListener("dblclick", (e) => { e.preventDefault(); zoomEn(2, e.clientX, e.clientY); });
 addEventListener("keydown", (e) => {
-  if (e.target.closest("input, textarea")) return;
+  if (e.target.closest("input, textarea, select")) return;
   if (e.key === "+" || e.key === "=") zoomEn(1.5);
   else if (e.key === "-" || e.key === "_") zoomEn(1 / 1.5);
   else if (e.key === "0") irA(VB0());
@@ -210,77 +209,75 @@ async function actualizar() {
     const next = await r.json();
     if (next.simulado !== false || !Array.isArray(next.trenes) || !next.est || !next.fuentes) throw new Error("Invalid state");
     D = next; sourceFailed = false;
-    if (rodalies) actualizarLineas();
     if (D.generado) desfase = Date.parse(D.generado) - Date.now();
     if (D.red !== redVersion) { try { await cargarRed(); redVersion = D.red; } catch {} }
     pintarTodo();
-    $("aviso").hidden = !D.datosAviso;
-    $("aviso").textContent = D.datosAviso || "";
   } catch (e) {
-    $("aviso").hidden = false;
-    $("aviso").textContent = "No hay conexión con el servidor. Reintentando cada 20 segundos.";
-    $("vivo").className = "vivo viejo";
     sourceFailed = true;
-    $("hora").textContent = D.trenes.length ? "Sin conexión · últimas posiciones conservadas" : "Sin conexión · aún sin posiciones";
-    if(D.trenes.length){pintarTodo();}
-    else{
-      $("sourceDetails").textContent="La fuente de posiciones no está disponible. No se muestran posiciones simuladas.";
-      $("nTotal").textContent="–";$("nRet").textContent="–";$("medio").textContent="–";
-      $("lista").innerHTML='<li class="vacio">Esperando datos reales de Renfe. Se reintenta automáticamente.</li>';
-    }
+    pintarTodo();
   } finally { updating = false; }
 }
 
 // ---------- Pintado ----------
-const visibles = () => D.trenes.filter(t => { const tp=tipoDe(t.p); return tp && activos.has(tp.id) && (!rodalies || !linea || t.lin===linea); });
+const visibles = () => D.trenes.filter(t => { const tp=tipoDe(t.p); return tp && activos.has(tp.id); });
 const age = ts => ts && Number.isFinite(ts) ? Math.max(0, Math.round((Date.now()-ts)/1000)) : null;
 const stale = t => sourceFailed || age(t.ts)===null || age(t.ts)>180;
 const observed = ts => {const a=age(ts); return a===null?'Sin hora de observación':(a<60?a+' s':Math.floor(a/60)+' min')+' de antigüedad';};
-function actualizarLineas(){
- const lines=[...new Set(D.trenes.map(t=>t.lin).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
- if(linea&&!lines.includes(linea))lines.push(linea);
- $("lineFilter").replaceChildren(new Option("Todas las líneas",""),...lines.map(l=>new Option(l,l)));
- $("lineFilter").value=linea;
-}
-$("lineFilter").addEventListener('change',e=>{linea=e.target.value;seleccion=null;pintarTodo();});
-
-
 function pintarTodo() {
   pintarCabecera();
   pintarTipos();
-  pintarIncidencias();
   pintarTrenes();
   pintarLista();
   pintarFicha();
 }
 
 function pintarCabecera() {
-  const f=D.fuentes.renfe||{}, delay=D.fuentes.retrasos||{};
-  const date=iso=>iso?new Date(iso).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/Madrid"}):"sin hora";
-  const fresh=D.trenes.filter(t=>!stale(t)).length;
-  const headerAge=age(Date.parse(f.hora));
-  const recent=!sourceFailed&&f.ok&&headerAge!==null&&headerAge<=180;
-  $("vivo").className="vivo "+(recent&&fresh>0?"ok":"viejo");
-  $("hora").textContent=(sourceFailed?"Conexión interrumpida":!recent?"Fuente antigua o sin hora":fresh?"Fuente actualizada":"Sin posiciones recientes")+" · GPS "+date(f.hora)+(f.horaPublicada?" (hora corregida)":"");
-  $("sourceDetails").textContent=`${D.trenes.length} posiciones publicadas · ${fresh} recientes (≤ 3 min) · ${D.trenes.length-fresh} antiguas o sin hora · ${D.sinPosicion||0} sin GPS · ${D.sinRetraso||0} sin dato de retraso. Fuente: ${f.via||"Renfe"} · Retrasos: ${delay.ok?date(delay.hora)+" / "+(delay.via||"Renfe"):"no disponibles"} · Horario nacional: ${/^\d{8}$/.test(D.horarioFecha||"")?"del "+D.horarioFecha.slice(6)+"/"+D.horarioFecha.slice(4,6):"del día no disponible"} · Estaciones: ${D.cartografiaFecha?"datos del "+new Date(D.cartografiaFecha).toLocaleDateString("es-ES",{timeZone:"Europe/Madrid"}):"sin fecha"}${f.horaPublicada?` · Renfe publicó las posiciones con hora ${date(f.horaPublicada)}; se corrige su desfase horario`:""}`;
+  const f = D.fuentes.renfe || {}, delay = D.fuentes.retrasos || {}, hay = D.trenes.length > 0;
+  const date = iso => iso ? new Date(iso).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Madrid" }) : "sin hora";
+  const fresh = D.trenes.filter(t => !stale(t)).length, headerAge = age(Date.parse(f.hora)), hora = horaLocal(f.hora);
+  const recent = !sourceFailed && f.ok && headerAge !== null && headerAge <= 180;
+  const vivo = recent && fresh > 0, cargando = !sourceFailed && !D.generado;
+  $("vivo").dataset.estado = cargando ? "cargando" : vivo ? "vivo" : sourceFailed && !hay ? "sinconexion" : "antiguo";
+  $("hora").textContent = cargando ? "Conectando…"
+    : sourceFailed ? (hay ? (hora ? "Sin conexión. Últimos datos de las " + hora : "Sin conexión. Se conservan los últimos datos.") : "Sin conexión. Aún no hay datos.")
+    : vivo ? "En vivo · Renfe, datos de las " + hora
+    : !hay ? "Renfe no publica posiciones ahora" : !hora ? "Renfe no indica la hora de las posiciones" : "Renfe no actualiza las posiciones. Últimos datos de las " + hora;
+  $("avisoConexion").hidden = !sourceFailed;
+  // BR-048: hora corregida (INV-017) y día del horario, siempre a la vista
+  const horario = /^\d{8}$/.test(D.horarioFecha || "") ? D.horarioFecha.replace(/(....)(..)(..)/, "$1-$2-$3") : null;
+  const nota = $("notaEstado");
+  nota.hidden = !D.generado;
+  nota.textContent = (f.horaPublicada ? "Hora de Renfe corregida · " : "") + (horario ? "Horario del " + horario : "Horario del día no disponible");
+  nota.classList.toggle("atencion", !horario);
+  $("leyendaAntiguo").hidden = !visibles().some(stale);
+  $("avisoDatos").hidden = !D.datosAviso;
+  $("avisoDatos").textContent = D.datosAviso || "";
+  const filas = [["Posiciones publicadas", D.trenes.length], ["Recientes (3 min o menos)", fresh], ["Antiguas o sin hora", D.trenes.length - fresh],
+    ["Sin GPS", D.sinPosicion || 0], ["Sin dato de retraso", D.sinRetraso || 0],
+    ["Hora de las posiciones", date(f.hora) + (f.horaPublicada ? " (corregida)" : "")],
+    ...(f.horaPublicada ? [["Hora publicada por Renfe", date(f.horaPublicada)]] : []),
+    ["Hora de los retrasos", delay.ok ? date(delay.hora) : "no disponible"],
+    ["Horario nacional", horario || "no disponible"], ["Datos de las estaciones", D.cartografiaFecha ? new Date(D.cartografiaFecha).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" }) : "sin fecha"], ["Fuente", f.via || "Renfe"]];
+  $("sourceDetails").innerHTML = D.generado ? filas.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("") : "";
 }
 
 function pintarTipos() {
   const cuenta = (id) => D.trenes.filter((x) => tipoDe(x.p)?.id === id).length;
-  $("tipos").innerHTML = TIPOS.map((t) => t.sinDatos
-    ? `<button disabled title="Sin cobertura en este caso de estudio">${t.nom} <b>sin datos</b></button>`
-    : `<button class="${activos.has(t.id) ? "on" : ""}" data-id="${t.id}" aria-pressed="${activos.has(t.id)}">${t.nom} <b>${cuenta(t.id)}</b></button>`).join("");
+  const foco = document.activeElement?.closest?.("#chips [data-tipo]")?.dataset.tipo;
+  $("chips").innerHTML = TIPOS.map((t) => t.sinDatos
+    ? `<button type="button" class="chip" data-testid="filtro-tipo" data-tipo="${t.id}" aria-pressed="false" disabled title="${t.nom}: sin datos en esta aplicación">${t.nom} <small>sin datos</small></button>`
+    : `<button type="button" class="chip" data-testid="filtro-tipo" data-tipo="${t.id}" aria-pressed="${activos.has(t.id)}">${t.nom} <small>${cuenta(t.id)}</small></button>`).join("");
+  if (foco) $("chips").querySelector(`[data-tipo="${foco}"]`)?.focus({ preventScroll: true });
 }
-$("tipos").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-id]"); if (!b) return;
-  const id = b.dataset.id;
+$("chips").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tipo]"); if (!b) return;
+  const id = b.dataset.tipo;
   activos.has(id) ? activos.delete(id) : activos.add(id);
-  guardado.poner(rodalies ? "tiposRod" : "tipos", [...activos]);
+  guardado.poner("tipos", [...activos]);
+  expandida = false;
   if (seleccion && !visibles().some((t) => t.n === seleccion)) seleccion = null;
-  pintarTipos(); pintarTrenes(); pintarLista(); pintarFicha();
+  pintarTodo();
 });
-
-function pintarIncidencias() { capa.inc.innerHTML = ""; } // las incidencias de Adif ya no se muestran
 
 // Trenes con movimiento suave entre actualizaciones
 let animTrenes = null;
@@ -289,18 +286,23 @@ function pintarTrenes() {
   for (const [n, o] of nodos) if (!vivos.has(n)) { o.g.remove(); nodos.delete(n); }
   for (const t of vis) {
     let o = nodos.get(t.n);
-    const nv = nivel(t.ret), md = tipoDe(t.p).id === "md" || rodalies;
+    const nv = nivel(t.ret), md = tipoDe(t.p).id === "md";
     if (!o) {
-      const g = el("g", { class: "tren", "data-n": t.n, role: "button", tabindex: "0" }, capa.trenes);
-      el("circle", { r: md ? 3.2 : 4.4, stroke: "var(--fondo)", "stroke-width": 1.2 }, g);
+      const g = el("g", { class: "marcador", "data-testid": "marcador", "data-n": t.n, role: "button", tabindex: "0" }, capa.trenes);
+      el("circle", { r: md ? 4.2 : 5.6, stroke: "var(--fondo)", "stroke-width": 1.2 }, g);
       o = { g, x: t.x, y: t.y, x0: t.x, y0: t.y };
       nodos.set(t.n, o);
     }
     o.x0 = o.x; o.y0 = o.y; o.tx = t.x; o.ty = t.y; o.t = t;
     const c = o.g.firstChild;
-    c.setAttribute("fill", stale(t) ? "#8393a3" : COL[nv]); c.setAttribute("fill-opacity", stale(t) ? .55 : md ? .7 : 1);
-    c.setAttribute("stroke-dasharray",stale(t)?"2 2":"none");
-    o.g.setAttribute("aria-label", `${(t.producto || NOM_PROD[t.p]) || "Tren"} ${t.n}, ${durTxt(t.ret)}`);
+    // BR-046: el GPS antiguo se distingue por la forma (contorno discontinuo), no solo por el color
+    const viejo = stale(t);
+    o.g.dataset.nivel = CLASE[nv]; o.g.dataset.antiguo = viejo;
+    c.setAttribute("fill", COL[nv]);
+    c.setAttribute("stroke", viejo ? "var(--txt)" : "var(--fondo)");
+    c.setAttribute("stroke-width", viejo ? 1.8 : 1.2);
+    c.setAttribute("stroke-dasharray", viejo ? "2 1.5" : "none");
+    o.g.setAttribute("aria-label", `${(t.producto || NOM_PROD[t.p]) || "Tren"} ${t.number || t.n}, ${durTxt(t.ret)}${viejo ? ", GPS antiguo" : ""}`);
   }
   // los de alta velocidad por encima de los regionales y los más retrasados arriba del todo
   const esMd = (o) => (tipoDe(o.t.p).id === "md" ? 1 : 0);
@@ -365,7 +367,6 @@ function dibujar() {
   escalaActual = escala; uActual = u;
   for (const o of nodos.values()) o.g.setAttribute("transform", `translate(${o.x.toFixed(2)},${o.y.toFixed(2)}) scale(${escala.toFixed(4)})`);
   for (const r of capa.base.querySelectorAll("rect.ciudad")) { const s = 4 * u; r.setAttribute("x", r.dataset.x - s); r.setAttribute("y", r.dataset.y - s); r.setAttribute("width", 2 * s); r.setAttribute("height", 2 * s); }
-  for (const g of capa.inc.querySelectorAll("g.rombo-inc")) g.setAttribute("transform", `translate(${g.dataset.x},${g.dataset.y}) scale(${u})`);
   etiquetar(u, k, movil);
 }
 
@@ -381,12 +382,12 @@ function etiquetar(u, k, movil) {
   const libre = (b) => !cajas.some((c) => !(b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3]));
   // reserva los puntos de los trenes para que las etiquetas no los tapen
   for (const o of nodos.values()) if (enVista(o.x, o.y)) cajas.push([sx(o.x) - 3, sy(o.y) - 3, sx(o.x) + 3, sy(o.y) + 3]);
-  // la cabecera, el zoom y el pie del mapa también ocupan sitio
-  cajas.push([0, 0, Math.min(r.width, 900), movil ? 96 : 100], [r.width - 72, r.height / 2 - 70, r.width, r.height / 2 + 70], [0, r.height - 80, 420, r.height]);
+  // la leyenda y el zoom también ocupan sitio
+  cajas.push(movil ? [0, r.height - 60, r.width, r.height] : [0, 0, 500, 56], [r.width - 72, 0, r.width, 150]);
   const fs = movil ? 13 : 12;
   // nombres de ciudades
-  const ciudades = BASE.principales.slice(0, k < 1.5 ? 18 : k < 3 ? 30 : 99);
-  if (!movil || k >= 1.8) for (const p of ciudades) {
+  const ciudades = BASE.principales.slice(0, k < 1.5 ? (movil ? 8 : 18) : k < 3 ? 30 : 99);
+  for (const p of ciudades) {
     if (!enVista(p.x, p.y)) continue;
     const w = p.n.length * fs * 0.6 + 4, x = sx(p.x) + 7, y = sy(p.y) + 4;
     const b = [x, y, x + w, y + fs + 3];
@@ -424,10 +425,10 @@ function etiquetar(u, k, movil) {
     let pos = null;
     for (const [dx, dy] of ops) { const b = [x + dx, y + dy, x + dx + w, y + dy + h]; if (libre(b)) { pos = [dx, dy]; cajas.push(b); break; } }
     if (!pos) { if (t.n !== seleccion) continue; pos = ops[0]; }
-    const g = el("g", { class: "tren", "data-n": t.n, transform: `translate(${o.x},${o.y}) scale(${u})` }, capa.etiq);
+    const g = el("g", { class: "marcador", "data-n": t.n, transform: `translate(${o.x},${o.y}) scale(${u})` }, capa.etiq);
     o.etq = g;
-    el("rect", { x: pos[0], y: pos[1], width: w, height: h, rx: 2, fill: "#0F171F", stroke: stale(t) ? "#8393a3" : COL[nv], "stroke-width": t.n === seleccion ? 2.4 : 1.6 }, g);
-    const tx = el("text", { x: pos[0] + 6, y: pos[1] + 13.5, "font-size": 12, "font-family": "B612 Mono, monospace", fill: "var(--texto)" }, g);
+    el("rect", { x: pos[0], y: pos[1], width: w, height: h, rx: 2, fill: "var(--fondo)", stroke: COL[nv], "stroke-dasharray": stale(t) ? "3 2" : "none", "stroke-width": t.n === seleccion ? 2.4 : 1.6 }, g);
+    const tx = el("text", { x: pos[0] + 6, y: pos[1] + 13.5, "font-size": 12, fill: "var(--texto)" }, g);
     tx.textContent = t.number||t.n;
     if (t.ret >= 1) { const s = el("tspan", { fill: COL[nv], "font-weight": 700 }, tx); s.textContent = " +" + t.ret; }
   }
@@ -437,6 +438,7 @@ function etiquetar(u, k, movil) {
 }
 
 // ---------- Ficha del tren ----------
+const ruta = t => t.routeConflict || !t.ori || !t.des ? "Itinerario no confirmado" : corto(t.ori) + " → " + corto(t.des);
 function seleccionar(n, centrar = false) {
   seleccion = n;
   siguiendo = n;
@@ -449,79 +451,59 @@ function pintarFicha() {
   const f = $("ficha");
   const t = seleccion && D.trenes.find((x) => x.n === seleccion);
   if (!t) { f.hidden = true; seleccion = null; return; }
-  const nv = nivel(t.ret);
-  f.className = "ficha " + nv;
+  const cls = "ret-" + CLASE[nivel(t.ret)], fila = (k, v, c) => `<div class="fd${c ? " " + c : ""}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
+  $("ficha-tipo").textContent = t.producto || NOM_PROD[t.p] || "Sin clasificar";
+  $("ficha-titulo").textContent = "Tren " + (t.number || t.n);
+  $("ficha-ruta").textContent = ruta(t);
+  $("ficha-datos").innerHTML = (t.routeConflict ? fila("Itinerario", "La parada publicada no coincide con el itinerario disponible.", "fd-ancha") : "")
+    + fila("Retraso", durTxt(t.ret), cls) + fila("Velocidad", t.kmh == null ? "sin dato" : t.kmh < 4 ? "Parado" : Math.round(t.kmh) + " km/h")
+    + (t.lleg ? fila("Llegada prevista", t.lleg) + fila("Llegada estimada", t.ret == null ? "sin dato" : addMin(t.lleg, Math.max(0, t.ret)), cls) : "")
+    + fila("Situación", tramo(t), "fd-ancha")
+    + (t.hs && t.ant !== t.sig ? fila("Próxima estación", corto(t.sig) + " · " + t.hs, "fd-ancha") : "")
+    + fila("Último GPS", observed(t.ts) + (stale(t) ? " · antiguo" : "")) + fila("Dato del retraso", observed(t.retFecha))
+    + (t.acc ? fila("Accesible", "Sí") : "");
   f.hidden = false;
-  f.innerHTML = `<button class="cerrar" aria-label="Cerrar ficha">×</button>
-    <h3>${esc((t.producto || NOM_PROD[t.p]) || "Tren")} ${esc(t.number||t.n)}</h3><div class="ruta">${rodalies ? "Próxima parada: "+esc(corto(t.sig)) : t.routeConflict||!t.ori||!t.des ? "Itinerario no confirmado" : esc(corto(t.ori))+" → "+esc(corto(t.des))}</div><dl>
-    ${t.routeConflict ? "<dt>Itinerario</dt><dd>La parada publicada no coincide con el itinerario disponible.</dd>" : ""}
-    <dt>Último GPS</dt><dd>${observed(t.ts)}${stale(t)?" · antiguo":""}</dd><dt>Retraso publicado</dt><dd class="n">${durTxt(t.ret)}</dd><dt>Hora del retraso</dt><dd>${observed(t.retFecha)}</dd>
-    ${t.lleg ? `<dt>Llegada prevista</dt><dd>${t.lleg}</dd><dt>Llegada estimada</dt><dd>${t.ret == null ? "Sin dato" : addMin(t.lleg, Math.max(0, t.ret))}</dd>` : ""}
-    <dt>Velocidad</dt><dd>${t.kmh == null ? "No disponible" : t.kmh < 4 ? "Parado" : "≈ " + t.kmh + " km/h"}</dd>
-    <dt>Dónde</dt><dd>${esc(tramo(t))}</dd>
-    ${t.hs && t.ant !== t.sig ? `<dt>Llega a ${esc(corto(t.sig))}</dt><dd>${t.hs}</dd>` : ""}
-    ${t.acc ? `<dt>Accesible</dt><dd>Sí</dd>` : ""}</dl>`;
-  f.querySelector(".cerrar").onclick = () => seleccionar(null);
 }
+$("cerrar-ficha").onclick = () => seleccionar(null);
 
 // ---------- Lista de llegadas con retraso ----------
 let expandida = false;
-function pintarZonas() {
-  $("zonas").innerHTML = ZONAS.map((z) => `<button class="${z.id === zona ? "on" : ""}" data-z="${z.id}" aria-pressed="${z.id === zona}">${z.nom}</button>`).join("");
-}
-$("zonas").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-z]"); if (!b) return;
-  zona = b.dataset.z; guardado.poner("zona", zona); expandida = false; pintarZonas(); pintarLista();
-});
+$("zona").replaceChildren(...ZONAS.map((z) => new Option(z.nom, z.id)));
+$("zona").value = zona;
+$("zona").addEventListener("change", (e) => { zona = e.target.value; guardado.poner("zona", zona); expandida = false; pintarLista(); });
 function pintarLista() {
-  const vis = visibles();
-  const ret = vis.filter((t) => t.ret >= 5 && (rodalies || enZona(t.des))).sort((a, b) => b.ret - a.ret);
-  const orden = vis.map((t) => Math.max(0, t.ret)).sort((a, b) => a - b);
+  const vis = visibles(), hay = D.trenes.length > 0;
+  const ret = vis.filter((t) => t.ret >= 5 && enZona(t.des)).sort((a, b) => b.ret - a.ret);
   $("nTotal").textContent = vis.length;
   $("nRet").textContent = vis.filter((t) => t.ret >= 5).length;
-  $("medio").textContent = vis.some(t=>Number.isFinite(t.ret)) ? upperMedian(vis.map(t => t.ret)) + " min" : "–";
-  const z = ZONAS.find((x) => x.id === zona);
-  $("sub").textContent = ret.length
-    ? `${ret.length} ${ret.length===1?"servicio con":"servicios con"} retraso publicado de 5 min o más`
-    : "";
+  $("medio").textContent = vis.some(t => Number.isFinite(t.ret)) ? upperMedian(vis.map(t => t.ret)) : "—";
+  const fuera = zona === "todo" ? 0 : vis.filter((t) => t.ret >= 5 && sinProvincia(D.est[t.des])).length;
+  $("zonaNota").hidden = !fuera;
+  $("zonaNota").textContent = fuera === 1 ? "1 tren con retraso no se puede situar en una zona: no consta la provincia de su destino." : `${fuera} trenes con retraso no se pueden situar en una zona: no consta la provincia de su destino.`;
   const N = expandida ? ret.length : (esMovil() ? 6 : 12);
-  $("lista").innerHTML = ret.length ? ret.slice(0, N).map((t) => `<li class="${nivel(t.ret)}${t.n === seleccion ? " sel" : ""}" data-n="${esc(t.n)}" tabindex="0">
-      <span class="min">+${t.ret}</span>
-      <div><div class="tren">${esc((t.producto || NOM_PROD[t.p]) || "")} ${rodalies?"· "+esc(corto(t.sig)):t.routeConflict||!t.ori||!t.des?"Itinerario no confirmado":esc(corto(t.ori))+" → "+esc(corto(t.des))}<small>${esc(t.number||t.n)}</small></div>
-      <div class="donde">${esc(tramo(t))}</div></div>
-      <div class="horas">${t.lleg ? `<del>${t.lleg}</del>${addMin(t.lleg, t.ret)}` : ""}</div></li>`).join("")
-    : `<li class="vacio">${D.trenes.length ? "Ningún retraso conocido de 5 minutos o más coincide con estos filtros." : "Sin trenes disponibles en la fuente…"}</li>`;
+  const foco = document.activeElement?.closest?.("#lista [data-n]")?.dataset.n;
+  $("lista").innerHTML = ret.slice(0, N).map((t) => {
+    const nv = CLASE[nivel(t.ret)];
+    return `<li data-testid="fila-llegada" data-nivel="${nv}" class="fila ${nv}${t.n === seleccion ? " sel" : ""}" data-n="${esc(t.n)}" tabindex="0" role="button" aria-label="${esc(`${t.producto || NOM_PROD[t.p] || "Tren"} ${t.number || t.n}, ${ruta(t)}, ${durTxt(t.ret)}`)}">
+      <div class="f-izq"><span class="f-dest">${esc(ruta(t))}</span>
+      <span class="f-meta">${esc(`${t.producto || NOM_PROD[t.p] || "Tren"} ${t.number || t.n}`)}${t.lleg ? ` · ${esc(t.lleg)} → ${addMin(t.lleg, t.ret)}` : ""}</span>
+      <span class="f-meta">${esc(tramo(t))}</span></div>
+      <span class="f-ret">+${t.ret} min</span></li>`; }).join("");
+  if (foco) [...$("lista").children].find((li) => li.dataset.n === foco)?.focus({ preventScroll: true });
+  $("listaVacia").hidden = ret.length > 0;
+  $("listaVacia").textContent = hay ? "No hay trenes con 5 min o más de retraso para esta selección." : "Esperando datos de trenes…";
   const mas = $("mas");
   mas.hidden = ret.length <= N;
-  mas.innerHTML = `Ver <b>${ret.length - N} más</b>`;
+  mas.textContent = `Ver las ${ret.length} llegadas`;
 }
 $("mas").onclick = () => { expandida = true; pintarLista(); };
-$("lista").addEventListener("click", (e) => { const li = e.target.closest("li[data-n]"); if (li) { seleccionar(li.dataset.n, true); if (esMovil()) $("mapa").scrollIntoView({ behavior: "smooth" }); } });
-$("lista").addEventListener("keydown", (e) => { const li = e.target.closest("li[data-n]"); if (li && e.key === "Enter") seleccionar(li.dataset.n, true); });
-
-// Contacto: se compone al cargar para que no aparezca en el HTML
-{ const c = $("contacto"); if (c) { const m = c.dataset.u + "@" + c.dataset.d; c.textContent = m; c.href = "mailto:" + m + "?subject=V%C3%ADa%20libre"; } }
-
-// Portada de aviso: sale en cada visita salvo que se marque "No volver a mostrar"
-{
-  const p = $("portada");
-  if (p && !guardado.leer("portadaVista", false)) {
-    p.hidden = false; document.body.style.overflow = "hidden";
-    setTimeout(() => $("pEntrar").focus(), 50);
-    $("pEntrar").onclick = () => { if ($("pNoMostrar").checked) guardado.poner("portadaVista", true); p.hidden = true; document.body.style.overflow = ""; };
-  }
-}
+$("lista").addEventListener("click", (e) => { const li = e.target.closest("li[data-n]"); if (li) { seleccionar(li.dataset.n, true); if (esMovil()) $("mapaWrap").scrollIntoView({ behavior: quieto() ? "auto" : "smooth" }); } });
+$("lista").addEventListener("keydown", (e) => { const li = e.target.closest("li[data-n]"); if (li && ["Enter", " "].includes(e.key)) { e.preventDefault(); seleccionar(li.dataset.n, true); } });
 
 // ---------- Arranque ----------
 addEventListener("resize", () => { aplicarVista(); });
 (async () => {
-  pintarZonas();
-  $("mapTitle").textContent=rodalies?"Rodalies de Catalunya":"Red nacional";
-  $("nationTab").classList.toggle("active",!rodalies);$("rodTab").classList.toggle("active",rodalies);
-  $("lineGroup").hidden=!rodalies;$("zonas").hidden=rodalies;
-  $("tipos").hidden=rodalies;
-  if(rodalies)$("zTodo").setAttribute("aria-label","Ver toda Catalunya");
-  if(rodalies)activos.add("rod");
+  pintarTodo();
   aplicarVista();
   await actualizar();
   setInterval(() => { if (!document.hidden) actualizar(); }, 20000);

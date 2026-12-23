@@ -69,3 +69,18 @@ El horario se lee de `VIALIBRE_CONFIG.horario` (por defecto la URL de raw.github
 | `[data-cifra]` | Cada cifra; su clave está en `landing/cifras.json` |
 
 La landing es `landing/index.html`; `scripts/build-preview.mjs` la publica en `/`, la vista nacional en `/espana/` y Rodalies en `/rodalies/`.
+
+## Ampliación paquete 014 · interfaz común
+Vistas publicadas (`dist/` tras `node scripts/build-preview.mjs`): `/espana/` y `/rodalies/`. España lee `/api/base`, `/api/red` y `/api/estado`.
+
+| testid | Qué es |
+|---|---|
+| `aviso-uso` | Línea permanente: app no oficial y sin función de seguridad |
+| `sobre-datos` | `<details>` con los datos técnicos y créditos |
+| `nota-estado` | España: día del horario y, si procede, «Hora de Renfe corregida» |
+| `zona-nota` | España: aviso de trenes con retraso cuyo destino no tiene provincia conocida; oculto si no hay |
+| `vigilancia-detalle` | Rodalies: `<details>` con los avisos y su revisión |
+| `marcador` | En España, un `<g>` con `data-n`, `data-nivel` y `data-antiguo` (`true`/`false`) |
+
+El selector de red es `nav[aria-label="Red ferroviaria"]`, con `aria-current="page"` en la red actual. `aviso-inicial` solo existe en `app/index.html`.
+En España, `cabecera`, `total-*`, `mediana`, `filtro-tipo`, `zona`, `fila-llegada` (con `data-n`), `ficha`, `cerrar-ficha`, `expandir` y `lista-vacia` significan lo mismo que en Rodalies.

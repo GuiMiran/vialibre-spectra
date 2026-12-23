@@ -850,6 +850,7 @@
 
   function avisoInicial() {
     var aviso = tid('aviso-inicial');
+    if (!aviso) return;                    // vistas publicadas: línea permanente, sin modal (BR-047)
     var omitir = leer('omitirAviso') === '1';
     var chk = tid('omitir-aviso');
     chk.checked = omitir;
@@ -1161,7 +1162,8 @@
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (tg && tg.isContentEditable)) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === 'Escape') {
-        if (!tid('aviso-inicial').hidden) { tid('cerrar-aviso').click(); return; }
+        var inicial = tid('aviso-inicial');
+        if (inicial && !inicial.hidden) { tid('cerrar-aviso').click(); return; }
         seleccionar(null);
       } else if (ev.key === '+' || ev.key === '=' || ev.key === 'Add') { zoom(1.5); }
       else if (ev.key === '-' || ev.key === '−' || ev.key === 'Subtract') { zoom(1 / 1.5); }

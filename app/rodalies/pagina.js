@@ -67,7 +67,7 @@
   if (svg && window.MutationObserver) {
     var ajustar = function () {
       var z = parseFloat(svg.getAttribute('data-zoom') || '1');
-      svg.classList.toggle('cerca', z >= 2.4);
+      svg.classList.toggle('cerca', z >= 5);
     };
     new MutationObserver(ajustar).observe(svg, { attributes: true, attributeFilter: ['data-zoom'] });
     ajustar();

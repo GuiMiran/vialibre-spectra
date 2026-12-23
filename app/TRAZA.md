@@ -201,3 +201,10 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - FR-048 / BR-040 / AC-038: `deployment/live/lib/renfe.js::normalize` resuelve parada y actualización exacta, mantiene prioridad del retraso de viaje; `renfe.test.js`.
 - FR-046 / BR-038 / AC-037: `deployment/live/public/app.js::pintarTrenes`, evento teclado SVG y grupo accesible de `index.html`; foco visible en `style.css`.
 - FR-046 / BR-038 / AC-038: `deployment/live/public/rules.js::createBaseLoader` y `app.js::cargarBase`, `actualizar`; `rules.test.js` asegura reintento/deduplicación. Evidencia constructor en el paquete de unificación.
+
+## Paquete 014 — Interfaz común (16-release.md)
+- FR-060 · BR-045: `comun.css` (selector, estado, línea de aviso, leyenda, plegables, atribución). `rodalies/rodalies.css` y `deployment/live/public/style.css` solo tienen lo propio de cada red.
+- FR-061: `nav.redes` en las dos páginas; `scripts/build-preview.mjs` cambia el enlace a la vista de ensayo por `/espana/`.
+- FR-062 · BR-047: `app.js::avisoInicial` no hace nada si la página no tiene `aviso-inicial`; `index.html` (ensayo) lo conserva.
+- FR-063 · BR-046/BR-048: `deployment/live/public/app.js::pintarCabecera`, `pintarTipos`, `pintarTrenes`, `pintarFicha`, `pintarLista`.
+- AC-059: `rodalies/index.html`, `details.vig-detalle`; contador, límites y mensajes quedan fuera.
