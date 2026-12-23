@@ -41,7 +41,7 @@ jobs:
           FECHA=$(TZ=Europe/Madrid date +%Y%m%d)
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/gtfs-ld.zip" https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip
           node ensayo/scripts/horario-nacional.mjs "$RUNNER_TEMP/gtfs-ld.zip" "$FECHA" "$RUNNER_TEMP/salida/horario-nacional.json.gz" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$(stat -c %s "$RUNNER_TEMP/salida/horario-nacional.json.gz")" -lt 1048576
+          test "$(stat -c %s "$RUNNER_TEMP/salida/horario-nacional.json.gz")" -lt 1048576 || { rm -f "$RUNNER_TEMP/salida/horario-nacional.json.gz"; exit 1; }
       - name: Humo en pull request (sin publicar)
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
