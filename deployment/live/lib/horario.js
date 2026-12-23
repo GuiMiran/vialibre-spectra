@@ -9,7 +9,9 @@ const madrid=ms=>{
 const vispera=fecha=>new Date(Date.UTC(+fecha.slice(0,4),+fecha.slice(4,6)-1,+fecha.slice(6,8)-1)).toISOString().slice(0,10).replaceAll('-','');
 
 export function horarioVigente(horario,now){
-  if(!horario||!/^\d{8}$/.test(horario.fecha||'')||!horario.trips||typeof horario.trips!=='object')return false;
+  if(!horario||!/^\d{8}$/.test(horario.fecha||'')||!horario.trips||typeof horario.trips!=='object'||Array.isArray(horario.trips))return false;
+  if(Object.values(horario.trips).some(t=>!t||typeof t!=='object'||Array.isArray(t)||!Array.isArray(t.stops)||t.stops.some(s=>!Array.isArray(s)||typeof s[0]!=='string'||typeof s[1]!=='string')))return false;
+  if(horario.stations!==undefined&&(!horario.stations||typeof horario.stations!=='object'||Array.isArray(horario.stations)||Object.values(horario.stations).some(s=>!s||typeof s!=='object'||Array.isArray(s)||typeof s.n!=='string'||!Number.isFinite(s.lat)||!Number.isFinite(s.lon))))return false;
   const hoy=madrid(now);
   return horario.fecha===hoy.fecha||(hoy.hora<6&&horario.fecha===vispera(hoy.fecha));
 }
