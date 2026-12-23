@@ -21,7 +21,18 @@ function recorrer(nombre, cada) {
     let cab = null;
     rl.on('line', l => {
       if (!l.trim()) return;
-      const v = l.replace(/^\ufeff/, '').split(',').map(s => s.trim());
+      const v = [];
+      let campo = '', entreComillas = false;
+      const linea = l.replace(/^\ufeff/, '');
+      for (let i = 0; i < linea.length; i++) {
+        const c = linea[i];
+        if (c === '"') {
+          if (entreComillas && linea[i + 1] === '"') { campo += '"'; i++; }
+          else entreComillas = !entreComillas;
+        } else if (c === ',' && !entreComillas) { v.push(campo.trim()); campo = ''; }
+        else campo += c;
+      }
+      v.push(campo.trim());
       if (!cab) { cab = v; return; }
       cada(Object.fromEntries(cab.map((k, i) => [k, v[i] ?? ''])));
     });
