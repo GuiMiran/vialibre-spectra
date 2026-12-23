@@ -22,3 +22,12 @@ FR-046→BR-038, FR-047→BR-039, FR-048→BR-040/INV-015, FR-049→BR-041, FR-0
 - INV-017: ninguna hora corregida se presenta como publicada por Renfe.
 
 FR-055→BR-042/INV-017, FR-056/FR-057→BR-043, FR-058→BR-044. AC-048..AC-052 en specs/013-espana-frescura-horario/spec.md.
+
+## Ampliación paquete 014 · interfaz común
+- BR-045: España y Rodalies comparten marca, selector de red, estado, mapa, leyenda, cifras, filtros, lista, ficha y atribución, en el mismo orden y con la misma hoja de estilos. Cada red solo añade lo propio: en España, itinerario, horas y zona; en Rodalies, líneas y vigilancia.
+- BR-046: un nivel de retraso tiene el mismo color y texto en las dos redes. Un GPS antiguo se distingue además por la forma (contorno discontinuo), no solo por el color.
+- BR-047: las vistas publicadas no abren un aviso modal. Muestran siempre una línea que dice que la aplicación no es oficial ni un sistema de seguridad. Precisa BR-008, que sigue vigente en la vista de ensayo.
+- BR-048: los datos técnicos se consultan a demanda. Lo que cambia la lectura de lo mostrado (fuente antigua, hora corregida, horario ausente, avisos abiertos) se ve sin desplegar nada.
+- INV-018: cambiar de red no cambia el significado de ningún color, cifra o control.
+
+FR-060→BR-045/INV-018, FR-061→BR-045, FR-062→BR-047, FR-063→BR-045/BR-046/BR-048, FR-064→BR-045. AC-053..AC-059 en specs/014-interfaz-unificada/spec.md.
