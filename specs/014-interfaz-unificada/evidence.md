@@ -14,6 +14,7 @@ Comprobaciones del constructor el 2026-12-23. No sustituyen a la evaluación ind
 | AC-059 | BR-048 | T003 | `app/rodalies/index.html` | prueba: contador, límites y mensajes fuera del pliegue | pasa (constructor) |
 | FR-064 | BR-045 | T006 | `landing/` | captura nueva; AC-052 comprueba las cifras | pasa (constructor) |
 | SC-018 | — | T007 | — | datos reales, abajo | pasa (constructor) |
+| AC-008 (se conserva) | BR-008 | T003 | `app/index.html` | la batería independiente sigue pasando AC-008 en la vista de ensayo | pasa |
 
 ## Comandos
 - `npm run test:release`: 42 pasan, 0 fallan. Ahora en serie: dos ficheros reconstruyen `dist/`.
