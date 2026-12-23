@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
-import {FEEDS,createFeedLoader,normalize} from './live/lib/renfe.js';
+import {FEEDS,createFeedLoader,normalize,project} from './live/lib/renfe.js';
+import {createHorarioLoader,horarioVigente} from './live/lib/horario.js';
 import {LOCAL_FEEDS,RELAY,relayFirst} from './live/lib/rodalies.js';
 
 const localData=name=>JSON.parse(readFileSync(new URL('./live/lib/data/'+name,import.meta.url),'utf8'));
@@ -21,7 +22,18 @@ export function currentMetadata(now,source=metadata){
   const issued=Date.parse(source.generatedAt);
   return {...source,trips:Number.isFinite(issued)&&madridDay(now)===madridDay(issued)?source.trips:{}};
 }
-export function createHandler(load=createFeedLoader(),clock=Date.now){
+// BR-043: horario del día si es válido; si no, solo la referencia geográfica empaquetada (BR-044).
+export function dailyMetadata(now,horario,source=metadata){
+  if(!horarioVigente(horario,now))return {...currentMetadata(now,source),horarioFecha:null};
+  const stations={...source.stations};
+  for(const [id,s] of Object.entries(horario.stations||{})){
+    if(stations[id])continue;
+    const [x,y]=project(s.lon,s.lat);
+    stations[id]={...s,x,y};
+  }
+  return {...source,stations,trips:horario.trips,generatedAt:horario.generatedAt,horarioFecha:horario.fecha};
+}
+export function createHandler(load=createFeedLoader(),clock=Date.now,loadHorario=async()=>null){
   return async function handle(kind,method='GET'){
     if(method!=='GET')return result(405,{error:'Método no permitido'});
     if(kind==='base')return result(200,base);
@@ -33,13 +45,14 @@ export function createHandler(load=createFeedLoader(),clock=Date.now){
       }catch{return result(502,{error:'Fuente pública no disponible'});}
     }
     if(kind!=='estado')return result(404,{error:'Ruta no encontrada'});
-    const [positions,updates]=await Promise.allSettled([load(FEEDS.positions),load(FEEDS.updates)]);
+    const [positions,updates,horario]=await Promise.allSettled([load(FEEDS.positions),load(FEEDS.updates),loadHorario()]);
     if(positions.status!=='fulfilled')return result(502,{error:'No se pudo consultar la fuente de posiciones de Renfe'});
-    const snapshot=normalize(positions.value,updates.status==='fulfilled'?updates.value:null,currentMetadata(clock()),clock());
-    return result(200,{...snapshot,scope:'nacional',fuentes:{renfe:{...snapshot.fuentes.renfe,via:'Renfe directo'},retrasos:{...snapshot.fuentes.retrasos,via:updates.status==='fulfilled'?'Renfe directo':null}}});
+    const daily=dailyMetadata(clock(),horario.status==='fulfilled'?horario.value:null);
+    const snapshot=normalize(positions.value,updates.status==='fulfilled'?updates.value:null,daily,clock());
+    return result(200,{...snapshot,horarioFecha:daily.horarioFecha,scope:'nacional',fuentes:{renfe:{...snapshot.fuentes.renfe,via:'Renfe directo'},retrasos:{...snapshot.fuentes.retrasos,via:updates.status==='fulfilled'?'Renfe directo':null}}});
   };
 }
-const handler=createHandler();
+const handler=createHandler(createFeedLoader(),Date.now,createHorarioLoader());
 export const endpoint=kind=>async(req,res)=>{
   const response=await handler(kind,req.method);
   Object.entries(response.headers).forEach(([key,value])=>res.setHeader(key,value));

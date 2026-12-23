@@ -1,4 +1,5 @@
 name: Horario de Rodalies
+# FR-056 (paquete 013) · Añade el horario nacional AV/LD/MD; su fallo no impide publicar el de Rodalies
 # FR-039/FR-040 · Genera cada madrugada el horario del día desde el GTFS de Renfe (CC BY 4.0)
 # y lo publica en la rama huérfana datos-horario (un solo commit, se sustituye cada día).
 on:
@@ -7,7 +8,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ['ensayo/scripts/horario-rodalies.mjs', '.github/workflows/horario.yml', 'test/horario-rodalies.test.mjs']
+    paths: ['ensayo/scripts/horario-*.mjs', '.github/workflows/horario.yml', 'test/horario-*.test.mjs']
 permissions:
   contents: read
 concurrency:
@@ -25,7 +26,7 @@ jobs:
         with:
           node-version: '22'
       - name: Prueba del generador
-        run: node --test test/horario-rodalies.test.mjs
+        run: node --test test/horario-rodalies.test.mjs test/horario-nacional.test.mjs
       - name: Descargar GTFS de Renfe y generar
         run: |
           FECHA=$(TZ=Europe/Madrid date +%Y%m%d)
@@ -33,22 +34,31 @@ jobs:
           mkdir -p "$RUNNER_TEMP/salida"
           node ensayo/scripts/horario-rodalies.mjs "$RUNNER_TEMP/gtfs.zip" "$FECHA" "$RUNNER_TEMP/salida/horario-rodalies.json" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$(stat -c %s "$RUNNER_TEMP/salida/horario-rodalies.json")" -lt 1048576
+      - name: Descargar GTFS AV/LD/MD y generar el horario nacional
+        # En PR un fallo se ve; en el turno diario no bloquea Rodalies (la vista España queda «Sin clasificar», BR-044)
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        run: |
+          FECHA=$(TZ=Europe/Madrid date +%Y%m%d)
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gtfs-ld.zip" https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip
+          node ensayo/scripts/horario-nacional.mjs "$RUNNER_TEMP/gtfs-ld.zip" "$FECHA" "$RUNNER_TEMP/salida/horario-nacional.json.gz" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(stat -c %s "$RUNNER_TEMP/salida/horario-nacional.json.gz")" -lt 1048576
       - name: Humo en pull request (sin publicar)
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: horario-rodalies
-          path: ${{ runner.temp }}/salida/horario-rodalies.json
+          name: horarios
+          path: ${{ runner.temp }}/salida/
       - name: Publicar en la rama datos-horario
         if: github.event_name != 'pull_request'
         env:
           TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP/salida"
-          printf '# Datos generados\n\nHorario de Rodalies del día, generado por `.github/workflows/horario.yml` desde el GTFS «Horarios cercanías» de Renfe Data (CC BY 4.0). No editar a mano.\n' > README.md
+          printf '# Datos generados\n\nHorarios del día de Rodalies y nacional (AV/LD/MD), generados por `.github/workflows/horario.yml` desde los GTFS de Renfe Data (CC BY 4.0). No editar a mano.\n' > README.md
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
           git init -q -b datos-horario
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add horario-rodalies.json README.md
+          git add .
           git commit -q -m "datos: horario de Rodalies $(TZ=Europe/Madrid date +%F)"
           git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" datos-horario

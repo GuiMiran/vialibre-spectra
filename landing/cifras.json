@@ -2,22 +2,22 @@
   "nota": "Cada cifra de landing/index.html ([data-cifra]) y cómo comprobarla en el repositorio (FR-052).",
   "cifras": {
     "capas": {
-      "valor": 16,
+      "valor": 17,
       "fuente": ".spectra/",
       "comprobacion": "número de ficheros .md en .spectra/"
     },
     "paquetes": {
-      "valor": 9,
+      "valor": 11,
       "fuente": "specs/",
       "comprobacion": "número de directorios specs/NNN-*/ con spec.md"
     },
     "criterios": {
-      "valor": 47,
+      "valor": 52,
       "fuente": ".spectra/11-acceptance-criteria.md, .spectra/13-vigilancia.md, specs/*/spec.md",
       "comprobacion": "identificadores AC-NNN distintos"
     },
     "baterias": {
-      "valor": 7,
+      "valor": 6,
       "fuente": "ensayo/",
       "comprobacion": "número de directorios ensayo/evaluator*/"
     },
