@@ -40,6 +40,7 @@ test('AC-050 el horario del día aporta producto, itinerario y estaciones nuevas
   assert.deepEqual([t.p, t.ori, t.des, t.lleg], [10, '17000', 'nueva', '14:00']);
   assert.equal(u.p, 18); assert.equal(x.p, 0); assert.equal(x.ori, null);
   assert.equal(body.horarioFecha, '20261223');
+  assert.match(body.cartografiaFecha, /^2026-11-05T/);   // BR-040: la cartografía conserva su propia fecha
   assert.ok(Number.isFinite(body.est.nueva.x)); assert.ok(body.est['17000'].prov);
 });
 test('AC-051 horario caído, de otra fecha o malformado: posiciones sin clasificar y sin error', async () => {

@@ -13,13 +13,17 @@ if (!zip || !/^\d{8}$/.test(fecha || '') || !salida) {
   process.exit(2);
 }
 
-// Llama a cada(fila) con un objeto {columna: valor} por línea.
-function recorrer(nombre, cada) {
+// Llama a cada(fila) con un objeto {columna: valor} por registro. Un fichero opcional puede no estar en el ZIP.
+function recorrer(nombre, cada, opcional = false) {
   return new Promise((resolve, reject) => {
     const p = spawn('unzip', ['-p', zip, nombre]);
     const rl = createInterface({input: p.stdout, crlfDelay: Infinity});
-    let cab = null;
-    rl.on('line', l => {
+    let cab = null, abierto = '';
+    rl.on('line', parte => {
+      // Un campo entrecomillado puede contener saltos de línea: se acumula hasta cerrar las comillas.
+      const l = abierto + parte;
+      if ((l.split('"').length - 1) % 2) { abierto = l + '\n'; return; }
+      abierto = '';
       if (!l.trim()) return;
       const v = [];
       let campo = '', entreComillas = false;
@@ -37,7 +41,11 @@ function recorrer(nombre, cada) {
       cada(Object.fromEntries(cab.map((k, i) => [k, v[i] ?? ''])));
     });
     let code = null, leido = false;
-    const fin = () => { if (code !== null && leido) code === 0 && cab ? resolve() : reject(new Error(`${nombre}: unzip ${code}`)); };
+    const fin = () => { 
+      if (code === null || !leido) return;
+      if (code === 11 && opcional) return resolve();   // 11: el ZIP no contiene ese fichero
+      code === 0 && cab && !abierto ? resolve() : reject(new Error(`${nombre}: unzip ${code}${abierto ? ', comillas sin cerrar' : ''}`));
+    };
     rl.on('close', () => { leido = true; fin(); });
     p.on('close', c => { code = c; fin(); });
     p.on('error', reject);
@@ -51,13 +59,14 @@ const jornadas = [0, 1].map(n => {
   const d = new Date(utc - n * 86400000);
   return {id: d.toISOString().slice(0, 10).replaceAll('-', ''), dia: DIAS[d.getUTCDay()], servicios: new Set()};
 });
+// GTFS admite calendar.txt, calendar_dates.txt o ambos; sin ninguno no hay viajes y el generador falla.
 await recorrer('calendar.txt', f => {
   for (const j of jornadas) if (f[j.dia] === '1' && f.start_date <= j.id && j.id <= f.end_date) j.servicios.add(f.service_id);
-});
+}, true);
 await recorrer('calendar_dates.txt', f => {
   const j = jornadas.find(x => x.id === f.date);
   if (j) f.exception_type === '1' ? j.servicios.add(f.service_id) : j.servicios.delete(f.service_id);
-});
+}, true);
 
 const productos = {};
 await recorrer('routes.txt', f => { productos[f.route_id] = f.route_short_name; });

@@ -72,7 +72,7 @@ export function normalize(positions,updates,metadata,now=Date.now()) {
     generado:new Date(now).toISOString(),flotaHora:headerTime?new Date(headerTime).toISOString():null,
     fuentes:{renfe:{ok:true,hora:headerTime?new Date(headerTime).toISOString():null,horaPublicada:publishedTime?new Date(publishedTime).toISOString():null},retrasos:{ok:!!updates,hora:updateTime?new Date(updateTime).toISOString():null}},
     sinPosicion:noPosition,sinRetraso:trains.filter(t=>t.ret===null).length,
-    metadataGenerada:metadata.generatedAt,datosAviso:updates?null:'La fuente de retrasos no responde. Se muestran solo las posiciones disponibles.'};
+    metadataGenerada:metadata.generatedAt,cartografiaFecha:metadata.cartografiaFecha??metadata.generatedAt??null,datosAviso:updates?null:'La fuente de retrasos no responde. Se muestran solo las posiciones disponibles.'};
 }
 
 export function createFeedLoader(fetchImpl=fetch,clock=Date.now) {

@@ -258,7 +258,7 @@ function pintarCabecera() {
     ["Hora de las posiciones", date(f.hora) + (f.horaPublicada ? " (corregida)" : "")],
     ...(f.horaPublicada ? [["Hora publicada por Renfe", date(f.horaPublicada)]] : []),
     ["Hora de los retrasos", delay.ok ? date(delay.hora) : "no disponible"],
-    ["Horario nacional", horario || "no disponible"], ["Fuente", f.via || "Renfe"]];
+    ["Horario nacional", horario || "no disponible"], ["Datos de las estaciones", D.cartografiaFecha ? new Date(D.cartografiaFecha).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" }) : "sin fecha"], ["Fuente", f.via || "Renfe"]];
   $("sourceDetails").innerHTML = D.generado ? filas.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("") : "";
 }
 

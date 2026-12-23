@@ -17,7 +17,7 @@ Comprobaciones del constructor el 2026-12-23. No sustituyen a la evaluación ind
 | AC-008 (se conserva) | BR-008 | T003 | `app/index.html` | la batería independiente sigue pasando AC-008 en la vista de ensayo | pasa |
 
 ## Comandos
-- `npm run test:release`: 44 pasan, 0 fallan. Ahora en serie: dos ficheros reconstruyen `dist/`.
+- `npm run test:release`: 46 pasan, 0 fallan. Ahora en serie: dos ficheros reconstruyen `dist/`.
 - `python ensayo/evaluator6/run_eval.py --candidate app` (con toda la regresión): 37 pasan, 0 fallan, 4 sin evidencia (AC-024..AC-027, hueco anterior sin batería). Es el mismo resultado que antes del cambio.
 
 ## Datos reales (SC-018), build local, Chromium

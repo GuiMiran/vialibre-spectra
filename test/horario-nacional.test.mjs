@@ -34,9 +34,9 @@ function zip(files) {
   cierre.writeUInt16LE(central.length, 4); cierre.writeUInt16LE(central.length, 6); cierre.writeUInt32LE(dir.length, 8); cierre.writeUInt32LE(pos, 12);
   return Buffer.concat([...locales, dir, Buffer.from('PK\x05\x06'), cierre]);
 }
-function gtfs() {
+function gtfs(files = FILES) {
   const d = mkdtempSync(join(tmpdir(), 'gtfs-ld-'));
-  writeFileSync(join(d, 'g.zip'), zip(FILES));
+  writeFileSync(join(d, 'g.zip'), zip(files));
   return d;
 }
 test('FR-056 viajes de la fecha y la víspera, paradas ordenadas y bajas excluidas', () => {
@@ -53,4 +53,22 @@ test('FR-056 viajes de la fecha y la víspera, paradas ordenadas y bajas excluid
 test('FR-056 falla si no hay viajes para la fecha', () => {
   const d = gtfs();
   assert.equal(spawnSync(process.execPath, [SCRIPT, join(d, 'g.zip'), '20270115', join(d, 'o.gz')]).status, 1);
+});
+const generar = (files, fecha = '20261223') => {
+  const d = gtfs(files), r = spawnSync(process.execPath, [SCRIPT, join(d, 'g.zip'), fecha, join(d, 'o.gz')]);
+  return {status: r.status, o: r.status === 0 ? JSON.parse(gunzipSync(readFileSync(join(d, 'o.gz')))) : null};
+};
+test('FR-056 GTFS con un solo fichero de calendario, y sin ninguno', () => {
+  const {'calendar.txt': cal, 'calendar_dates.txt': exc, ...resto} = FILES;
+  assert.deepEqual(Object.keys(generar({...resto, 'calendar.txt': cal}).o.trips).sort(), ['T1', 'T2', 'T4']);
+  assert.deepEqual(Object.keys(generar({...resto, 'calendar_dates.txt': 'service_id,date,exception_type\nhoy,20261223,1\n'}).o.trips), ['T1']);
+  assert.equal(generar(resto).status, 1);
+  const {'stops.txt': _, ...sinParadas} = FILES;
+  assert.equal(generar(sinParadas).status, 1);
+});
+test('FR-056 campo entrecomillado con salto de línea; comillas sin cerrar es un error', () => {
+  const stops = FILES['stops.txt'];
+  const {o} = generar({...FILES, 'stops.txt': stops.replace('a,,Origen,,', 'a,,Origen,"Acceso\nnorte",')});
+  assert.deepEqual(o.stations.a, {n: 'Origen', lat: 40.5, lon: -3.6}); assert.ok(o.stations.b);
+  assert.equal(generar({...FILES, 'stops.txt': stops.replace('a,,Origen', 'a,,"Origen')}).status, 1);
 });
