@@ -6,7 +6,7 @@ import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {gunzipSync} from 'node:zlib';
+import {crc32, gunzipSync} from 'node:zlib';
 
 const SCRIPT = fileURLToPath(new URL('../ensayo/scripts/horario-nacional.mjs', import.meta.url));
 const FILES = {
@@ -17,10 +17,26 @@ const FILES = {
   'stop_times.txt': 'trip_id,arrival_time,departure_time,stop_id,stop_sequence\nT1,25:10:00,25:10:00,b,10\nT1,8:30:00,8:30:00,a,2\nT2,9:00:00,9:00:00,a,1\nT3,9:00:00,9:00:00,a,1\nT4,9:00:00,9:00:00,a,1\n',
   'stops.txt': 'stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon\na,,Origen,,40.5,-3.6\nb,,"Destino, Centro",,41.4,2.1\nc,,Sin uso,,1,1\n'
 };
+// ZIP sin comprimir: la prueba no depende de tener instalado el comando zip.
+function zip(files) {
+  const locales = [], central = [];
+  let pos = 0;
+  for (const [f, t] of Object.entries(files)) {
+    const nombre = Buffer.from(f), datos = Buffer.from(t), comun = Buffer.alloc(26);
+    comun.writeUInt16LE(20, 0); comun.writeUInt16LE(0x21, 8);
+    comun.writeUInt32LE(crc32(datos), 10); comun.writeUInt32LE(datos.length, 14); comun.writeUInt32LE(datos.length, 18); comun.writeUInt16LE(nombre.length, 22);
+    const fin = Buffer.alloc(14); fin.writeUInt32LE(pos, 10);
+    const local = Buffer.concat([Buffer.from('PK\x03\x04'), comun, nombre, datos]);
+    central.push(Buffer.concat([Buffer.from('PK\x01\x02\x14\x00'), comun, fin, nombre]));
+    locales.push(local); pos += local.length;
+  }
+  const dir = Buffer.concat(central), cierre = Buffer.alloc(18);
+  cierre.writeUInt16LE(central.length, 4); cierre.writeUInt16LE(central.length, 6); cierre.writeUInt32LE(dir.length, 8); cierre.writeUInt32LE(pos, 12);
+  return Buffer.concat([...locales, dir, Buffer.from('PK\x05\x06'), cierre]);
+}
 function gtfs() {
   const d = mkdtempSync(join(tmpdir(), 'gtfs-ld-'));
-  for (const [f, t] of Object.entries(FILES)) writeFileSync(join(d, f), t);
-  execFileSync('zip', ['-q', 'g.zip', ...Object.keys(FILES)], {cwd: d});
+  writeFileSync(join(d, 'g.zip'), zip(FILES));
   return d;
 }
 test('FR-056 viajes de la fecha y la víspera, paradas ordenadas y bajas excluidas', () => {

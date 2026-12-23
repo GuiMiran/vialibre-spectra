@@ -87,6 +87,13 @@ test('AC-052 las cifras contables de la landing coinciden con el repositorio', (
   const real = {capas: capas.length, paquetes: specs.length, criterios: new Set(textos.match(/\bAC-\d{3}\b/g)).size, baterias: baterias.size,
     lineas: Object.keys(JSON.parse(read('app/rodalies/data/base-cat.json')).lineas).length};
   const {cifras} = JSON.parse(read('landing/cifras.json')), html = read('landing/index.html');
+  // Observada y de regla: se leen de su fuente documentada.
+  real.trenes = Number(read(cifras.trenes.fuente).match(/\d+ de (\d+) trenes tienen retraso/)[1]);
+  real.refresco = Number(read(cifras.refresco.fuente).match(/BR-005: Consultar el estado al arrancar, cada (\d+) s/)[1]);
+  assert.match(read('app/app.js'), new RegExp(`INTERVALO_MS = ${real.refresco}000;`));
+  assert.deepEqual(Object.keys(cifras).sort(), Object.keys(real).sort());
   for (const [k, n] of Object.entries(real)) assert.equal(cifras[k].valor, n, k);
-  for (const [, k, n] of html.matchAll(/data-cifra="(\w+)">(\d+)</g)) assert.equal(cifras[k].valor, Number(n), k);
+  const publicadas = [...html.matchAll(/data-cifra="(\w+)">(\d+)</g)];
+  assert.equal(publicadas.length, html.match(/data-cifra="/g).length);
+  for (const [, k, n] of publicadas) assert.equal(cifras[k].valor, Number(n), k);
 });
