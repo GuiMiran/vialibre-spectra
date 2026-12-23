@@ -122,3 +122,9 @@ Cada ambigüedad encontrada en las specs, con la capa afectada y la decisión to
 | P11-04 | FR-048, OP-003 | Campos del tren incoherente. | Sin `ret`, sin `retEstimado` y sin `retDesconocido`; solo `retIncoherente: true`. La interfaz lo trata como `retDesconocido` (`sinRet`): nivel `desconocido`, fuera de llegadas, `total-retrasos` y `mediana`; sí cuenta en `total-mapa`, como el desconocido (F3-10). |
 | P11-05 | FR-049, HARNESS | Texto de la ficha y del `aria-label` del marcador; qué cuenta `incoherentes`. | La fila «Retraso» dice «dato incoherente del feed» y la fila «Fuente del retraso» se oculta (como sin dato, P10-08); el `aria-label` usa el mismo texto. `incoherentes` cuenta los marcadores pintados con `data-ret-incoherente="true"` (trenes activos con posición), de modo que coincide con lo que se ve; con N = 0 queda vacío y `hidden`. Se actualiza en cada `pintarTrenes`. |
 | P11-06 | SC-014 | Mediana en producción. | No comprobable desde el constructor; queda para T005. |
+
+## Paquete 014 — Interfaz común
+- P14-01: BR-008 pide recordar «omitir el aviso inicial». En las vistas publicadas no hay aviso que omitir (BR-047); la clave guardada en navegadores antiguos se ignora sin borrarse.
+- P14-02: los dos mapas siguen con código distinto (`app/app.js` y `deployment/live/public/app.js`). Se unifica el aspecto y el significado, no el motor. España etiqueta trenes al acercar; Rodalies no.
+- P14-04: el día del horario se muestra como AAAA-MM-DD en las dos vistas: AC-033 lo comprueba así en Rodalies y el formato debe ser el mismo.
+- P14-03: España dibuja la media distancia con un punto algo menor; el color y su significado no cambian.

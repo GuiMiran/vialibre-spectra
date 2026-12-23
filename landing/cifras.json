@@ -7,12 +7,12 @@
       "comprobacion": "número de ficheros .md en .spectra/"
     },
     "paquetes": {
-      "valor": 11,
+      "valor": 12,
       "fuente": "specs/",
       "comprobacion": "número de directorios specs/NNN-*/ con spec.md"
     },
     "criterios": {
-      "valor": 52,
+      "valor": 59,
       "fuente": ".spectra/11-acceptance-criteria.md, .spectra/13-vigilancia.md, specs/*/spec.md",
       "comprobacion": "identificadores AC-NNN distintos"
     },

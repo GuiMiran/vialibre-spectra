@@ -1,59 +1,113 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16202A">
-<title>Vía libre · Datos de Renfe</title>
-<meta name="description" content="Posiciones GPS y actualizaciones de retrasos de las fuentes públicas de Renfe.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316202A'/%3E%3Crect x='7' y='14' width='18' height='4' rx='2' fill='%2394A6B6'/%3E%3Ccircle cx='20' cy='16' r='5' fill='%234CC38A'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16202A">
+  <meta name="description" content="Vía libre, España en vivo: posición y retraso de los trenes de alta velocidad, larga y media distancia con datos abiertos de Renfe. No oficial.">
+  <title>Vía libre · Trenes de España en vivo</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="../shared/comun.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<nav class="demo-bar" aria-label="Modo de visualización">
-  <div class="brand"><b>VÍA LIBRE</b><span>Observatorio ferroviario · SPECTRA</span></div>
-  <div class="scope-tabs"><a id="nationTab" href="/">España · AV/LD/MD</a><a id="rodTab" href="/rodalies/">Catalunya · Rodalies</a></div>
-  <a class="spec-link" href="https://github.com/GuiMiran/vialibre-spectra" target="_blank" rel="noopener">Proyecto y especificaciones</a>
-</nav>
-<div class="app">
-  <div class="izq">
-    <section class="mapa" id="mapa" aria-label="Mapa de trenes en circulación">
-      <div class="cabecera">
-        <div class="fila1"><h1 class="marca" id="mapTitle">Red nacional</h1><span class="vivo" id="vivo"><i></i><span id="hora">Consultando Renfe…</span></span></div>
-        <p id="sourceDetails" class="source-details">Consultando las fuentes públicas…</p><div id="lineGroup" hidden><label for="lineFilter">Línea</label> <select id="lineFilter"><option value="">Todas las líneas</option></select></div><div class="tipos" id="tipos" role="group" aria-label="Tipos de tren que se ven en el mapa"></div>
+<body class="modo-espana">
+  <header class="barra">
+    <a class="marca" href="/" aria-label="Vía libre, inicio">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M10 24 L14 8 M22 24 L18 8 M11.5 18 H20.5 M12.7 13 H19.3"/></svg>
+      <div>
+        <h1>Vía libre</h1>
+        <p class="sub">Alta velocidad, larga y media distancia</p>
       </div>
-      <svg id="svg" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa de España con los trenes en circulación">
-        <g id="capaBase" aria-hidden="true"></g><g id="capaRed" aria-hidden="true"></g><g id="capaInc" aria-hidden="true"></g><g id="capaTrenes" role="group" aria-label="Trenes"></g><g id="capaEtiq" aria-hidden="true"></g>
-      </svg>
-      <div class="zoom" role="group" aria-label="Zoom del mapa">
-        <button type="button" id="zMas" aria-label="Acercar">+</button>
-        <button type="button" id="zMenos" aria-label="Alejar">−</button>
-        <button type="button" id="zTodo" aria-label="Ver toda España" title="Ver toda España"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
-      </div>
-      <div class="estado" id="estado">
-        <div><b id="nTotal">–</b>en el mapa</div>
-        <div class="g"><b id="nRet">–</b>con retraso</div>
-        <div><b id="medio">–</b>retraso mediano</div>
-      </div>
-      <div class="leyenda">
-        <span><s style="border-color:var(--ok)"></s>En hora o menos de 5 min</span>
-        <span><s style="border-color:var(--leve)"></s>5 a 14 min</span>
-        <span><s style="border-color:var(--grave)"></s>15 min o más</span><span><s style="border-color:var(--info)"></s>Retraso sin dato</span><span><s style="border-color:#8393a3;border-style:dashed"></s>GPS antiguo / sin hora</span>
-      </div>
-      <div class="ficha" id="ficha" hidden></div>
-    </section>
+    </a>
+    <nav class="redes" aria-label="Red ferroviaria">
+      <a id="nationTab" href="/espana/" aria-current="page">España</a>
+      <a id="rodTab" href="/rodalies/">Rodalies</a>
+    </nav>
+    <div class="estado-datos">
+      <p class="cabecera" id="vivo" data-testid="cabecera" role="status" aria-live="polite"><span class="punto" aria-hidden="true"></span><span class="txt" id="hora">Conectando…</span></p>
+      <p class="nota-estado" id="notaEstado" data-testid="nota-estado" hidden></p>
+    </div>
+  </header>
+
+  <div class="aviso-conexion" id="avisoConexion" data-testid="aviso-conexion" role="alert" hidden>
+    <strong>Sin conexión con el servidor.</strong> Se muestran los últimos datos recibidos. Reintentando cada 20 segundos.
   </div>
-  <aside class="panel" aria-labelledby="tLleg">
-    <header>
-      <h2 id="tLleg">Servicios con retraso</h2>
-      <p class="sub" id="sub"></p><div class="aviso" id="aviso" role="status" hidden></div>
-      <div class="filtros" id="zonas" role="group" aria-label="Filtrar por zona de llegada"></div>
-    </header>
-    <ul class="lista" id="lista"></ul>
-    <button type="button" class="mas" id="mas" hidden></button>
-    <footer class="pie"><p class="pregunta">Datos públicos de Renfe · reconstrucción SPECTRA.</p>Inspiración funcional: Álvaro Hernández. Implementación independiente de Guido Miranda. Origen de los datos: Renfe Operadora (CC BY 4.0). Cartografía Natural Earth. Avisos oficiales de incidencias no integrados. Conexiones orientativas entre estaciones. Proyecto independiente de Renfe y Adif. No es un sistema de seguridad o control ferroviario.</footer>
-  </aside>
-</div>
-<script type="module" src="app.js"></script>
+
+  <p class="aviso-uso" data-testid="aviso-uso">App no oficial. No es un sistema de seguridad ferroviaria.</p>
+
+  <main class="layout">
+    <section class="mapa-wrap" id="mapaWrap" aria-label="Mapa de trenes de España">
+      <svg data-testid="mapa" id="mapa" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa de España con la posición de los trenes">
+        <g id="capaBase" aria-hidden="true"></g>
+        <g id="capaRed" aria-hidden="true"></g>
+        <g id="capaTrenes" role="group" aria-label="Trenes"></g>
+        <g id="capaEtiq" aria-hidden="true"></g>
+      </svg>
+      <div class="controles-mapa" role="group" aria-label="Controles del mapa">
+        <button type="button" id="zoom-mas" aria-label="Acercar" title="Acercar (+)">+</button>
+        <button type="button" id="zoom-menos" aria-label="Alejar" title="Alejar (−)">−</button>
+        <button type="button" id="zoom-reset" aria-label="Restablecer vista" title="Restablecer vista (0)">⟲</button>
+      </div>
+      <ul class="leyenda" aria-label="Leyenda">
+        <li><span class="bola normal"></span>&lt; 5 min</li>
+        <li><span class="bola leve"></span>5–14 min</li>
+        <li><span class="bola grave"></span>≥ 15 min</li>
+        <li><span class="bola desconocido"></span>sin dato</li>
+        <li id="leyendaAntiguo" hidden><span class="bola antiguo"></span>GPS antiguo</li>
+      </ul>
+
+      <aside class="ficha" id="ficha" data-testid="ficha" hidden aria-label="Ficha del tren" aria-live="polite">
+        <div class="ficha-cab">
+          <div>
+            <p class="ficha-tipo" id="ficha-tipo"></p>
+            <h2 id="ficha-titulo">Tren</h2>
+          </div>
+          <button type="button" class="cerrar" id="cerrar-ficha" data-testid="cerrar-ficha" aria-label="Cerrar ficha">✕</button>
+        </div>
+        <p class="ficha-ruta" id="ficha-ruta"></p>
+        <dl class="ficha-datos" id="ficha-datos"></dl>
+      </aside>
+    </section>
+
+    <section class="panel" aria-label="Filtros y llegadas">
+      <div class="totales">
+        <div class="tot"><span class="num" id="nTotal" data-testid="total-mapa">0</span><span class="lbl">trenes en el mapa</span></div>
+        <div class="tot"><span class="num" id="nRet" data-testid="total-retrasos">0</span><span class="lbl">con retraso ≥ 5 min</span></div>
+        <div class="tot"><span class="num"><span id="medio" data-testid="mediana">—</span><small> min</small></span><span class="lbl">retraso mediano</span></div>
+      </div>
+      <p class="sinpos" id="avisoDatos" hidden></p>
+      <p class="nota-desconocido">Los trenes sin dato de retraso se dibujan en gris y no cuentan en la lista, en los retrasos ni en la mediana.</p>
+
+      <fieldset class="tipos">
+        <legend>Productos</legend>
+        <div class="chips" id="chips"></div>
+      </fieldset>
+
+      <div class="zona-wrap">
+        <label for="zona">Llegadas a</label>
+        <select id="zona" data-testid="zona"></select>
+      </div>
+
+      <h2 class="titulo-lista">Trenes con retraso</h2>
+      <ol class="lista" id="lista" aria-label="Trenes con retraso, de mayor a menor"></ol>
+      <p class="lista-vacia" id="listaVacia" data-testid="lista-vacia" hidden>Esperando datos de trenes…</p>
+      <button type="button" class="expandir" id="mas" data-testid="expandir" hidden>Ver todas</button>
+
+      <details class="plegable" data-testid="sobre-datos">
+        <summary>Sobre los datos</summary>
+        <div class="plegable-cuerpo">
+          <dl id="sourceDetails"></dl>
+          <p>La posición es la última publicada por Renfe. La llegada estimada suma el retraso publicado a la hora prevista; no es una predicción oficial. Las líneas del mapa son orientativas y no se integran avisos de incidencias.</p>
+          <p>Aplicación independiente de Renfe y Adif, hecha con Spec-Driven Development (SPECTRA). <a href="https://github.com/GuiMiran/vialibre-spectra" target="_blank" rel="noopener">Proyecto y especificaciones</a>.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="atribucion-barra">
+    <p data-testid="atribucion" class="atribucion">Datos: Renfe (CC BY 4.0) · Mapa: Natural Earth · App no oficial · Referencia: Vía libre, de Álvaro Hernández</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
