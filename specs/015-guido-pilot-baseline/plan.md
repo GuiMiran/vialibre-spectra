@@ -16,7 +16,7 @@ Registrar el preflight documental del piloto GUIDO y dejar un protocolo auditabl
 **Project Type**: Paquete documental Spec Kit.
 **Performance Goals**: No aplica.
 **Constraints**: No ejecutar código de la app o evaluación real, no revelar heldouts, no alterar evidencias históricas y no atribuir los checks del PR a main.
-**Scale/Scope**: Alcance de retrasos incoherentes AC-037..AC-040 y regresión AC-041 del paquete `011-retraso-incoherente`; los otros paquetes y el producto completo quedan fuera.
+**Scale/Scope**: Alcance de `specs/011-retraso-incoherente/AC-037..AC-040` y regresión `specs/011-retraso-incoherente/AC-041`; los otros paquetes y el producto completo quedan fuera.
 
 ## Constitution Check
 
@@ -24,7 +24,7 @@ Registrar el preflight documental del piloto GUIDO y dejar un protocolo auditabl
 
 - **INV-SDD-001**: pasa; el cambio es este paquete Spec Kit antes de cualquier implementación (no se planea implementar código).
 - **Evidencia independiente**: pasa como límite; no se ejecuta ni se certifica evaluación independiente. El protocolo exige que un futuro evaluador separado use heldouts autorizados.
-- **Honestidad de límites**: pasa; producción, AC-024..AC-027 y resultados del nuevo protocolo se mantienen sin certificar.
+- **Honestidad de límites**: pasa; producción, `specs/003-conectividad-local/AC-024..AC-027` y resultados del nuevo protocolo se mantienen sin certificar.
 - **Datos y secretos**: pasa; no se incluyen transcripciones, casos reservados, credenciales ni feed de producción.
 - **Contexto/coste**: pasa; no se ejecuta agente constructor, evaluador, modelos ni ensayos con coste.
 

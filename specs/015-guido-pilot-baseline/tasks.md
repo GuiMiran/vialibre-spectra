@@ -14,7 +14,7 @@
 
 **Purpose**: Establish provenance and state labels before drawing conclusions from the baseline.
 
-- [ ] T001 Record source revisions, reported audit hash, CI provenance, and explicit evidence limits in `specs/015-guido-pilot-baseline/evidence.md`; use `data-model.md` fields `Observación.claim`, `Observación.source`, `Observación.observed_at`, `Observación.scope`, `Observación.status`, and `Observación.limits` (GP-FR-002, GP-SC-002).
+- [x] T001 Record source revisions, reported audit hash, CI provenance, and explicit evidence limits in `specs/015-guido-pilot-baseline/evidence.md`; use `data-model.md` fields `Observación.claim`, `Observación.source`, `Observación.observed_at`, `Observación.scope`, `Observación.status`, and `Observación.limits` (FR-002, SC-002).
 
 ## Phase 3: User Story 1 - Revisar una base auditable (Priority: P1)
 
@@ -22,8 +22,8 @@
 
 **Independent Test**: A reviewer traces every package-local requirement reference and distinguishes the PR head from main using the evidence and discrepancy records.
 
-- [ ] T002 [US1] Document package-qualified identifier collisions and evidence discrepancies in `specs/015-guido-pilot-baseline/DUDAS.md`, identifying `Obligación.package` and `Obligación.identifier` per `data-model.md` (GP-FR-001, GP-SC-001).
-- [ ] T003 [US1] Add a package-qualified obligation-to-evidence crosswalk and NOT_EVALUATED/NOT_TESTED states to `specs/015-guido-pilot-baseline/evidence.md`, using `Obligación.evidence` and `Obligación.status` per `data-model.md` (GP-FR-003, GP-FR-007, GP-SC-003).
+- [x] T002 [US1] Document package-qualified identifier collisions and evidence discrepancies in `specs/015-guido-pilot-baseline/DUDAS.md`, identifying `Obligación.package` and `Obligación.identifier` per `data-model.md` (FR-001, SC-001).
+- [x] T003 [US1] Add a package-qualified obligation-to-evidence crosswalk and NOT_EVALUATED/NOT_TESTED states to `specs/015-guido-pilot-baseline/evidence.md`, using `Obligación.evidence` and `Obligación.status` per `data-model.md` (FR-003, FR-007, SC-003).
 
 ## Phase 4: User Story 2 - Preparar una comparación controlada (Priority: P2)
 
@@ -31,7 +31,7 @@
 
 **Independent Test**: A reviewer checks that all parameters are identified as fixed or unresolved before execution, and that no real trial can begin without separate human authorization.
 
-- [ ] T004 [US2] Document the three-arm comparison protocol, controls, counterbalancing, `k`, stop rules, denominators, metrics, and authorization gates in `specs/015-guido-pilot-baseline/protocol.md`, using `Ejecución comparativa futura.arm`, `Ejecución comparativa futura.manifest_hashes`, `Ejecución comparativa futura.controls`, `Ejecución comparativa futura.k_and_stops`, and `Ejecución comparativa futura.outcomes` per `data-model.md` (GP-FR-004..GP-FR-006, GP-FR-008, GP-SC-004).
+- [x] T004 [US2] Document the three-arm comparison protocol, controls, counterbalancing, `k`, stop rules, denominators, metrics, and authorization gates in `specs/015-guido-pilot-baseline/protocol.md`, using `Ejecución comparativa futura.arm`, `Ejecución comparativa futura.manifest_hashes`, `Ejecución comparativa futura.controls`, `Ejecución comparativa futura.k_and_stops`, and `Ejecución comparativa futura.outcomes` per `data-model.md` (FR-004..FR-006, FR-008, SC-004).
 
 ## Phase 5: User Story 3 - Seguir obligaciones y límites (Priority: P3)
 
@@ -39,14 +39,14 @@
 
 **Independent Test**: A reviewer can apply the checklist without running product code, opening evaluator suites, or exposing reserved cases.
 
-- [ ] T005 [US3] Align the document-only review steps and expected unresolved states in `specs/015-guido-pilot-baseline/quickstart.md` (GP-FR-007, GP-FR-008, GP-SC-003, GP-SC-005).
+- [x] T005 [US3] Align the document-only review steps and expected unresolved states in `specs/015-guido-pilot-baseline/quickstart.md` (FR-007, FR-008, SC-003, SC-005).
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 **Purpose**: Verify the documentary package and its boundaries.
 
-- [ ] T006 Review all package references, required IDs, and no-execution statements across `specs/015-guido-pilot-baseline/` (GP-FR-001..GP-FR-008, GP-SC-001..GP-SC-005).
-- [ ] T007 Run `python3 harness/check_change.py <base> <head>` for the committed package range and record the outcome in `specs/015-guido-pilot-baseline/evidence.md` (GP-FR-002, GP-SC-002).
+- [x] T006 Review all package references, required IDs, and no-execution statements across `specs/015-guido-pilot-baseline/` (FR-001..FR-008, SC-001..SC-005).
+- [ ] T007 Run `python3 harness/check_change.py <base> <head>` for the committed package range and record the outcome in `specs/015-guido-pilot-baseline/evidence.md` (FR-002, SC-002).
 
 ## Dependencies & Execution Order
 

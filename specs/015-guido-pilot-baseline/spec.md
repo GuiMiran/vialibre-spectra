@@ -61,14 +61,14 @@ Como evaluador independiente quiero localizar cada obligación, evidencia y esta
 
 ### Functional Requirements
 
-- **GP-FR-001**: El registro MUST delimitar la evaluación a `specs/011-retraso-incoherente/` (AC-037..AC-040 y regresión AC-041), calificando siempre los identificadores compartidos con la ruta completa del paquete, y distinguiéndola de `specs/011-unificacion-vercel/`.
-- **GP-FR-002**: El informe MUST separar observaciones del preflight, afirmaciones históricas, lagunas y elementos no evaluados; MUST distinguir el SHA de main del head del PR y no presentar los checks del PR como ejecución independiente sobre main.
-- **GP-FR-003**: El informe MUST registrar `specs/003-conectividad-local/AC-024..AC-027` como brecha de evidencia no cerrada y `specs/011-retraso-incoherente/SC-014` como comprobación de producción pendiente; MUST limitar cualquier conclusión al alcance citado y no otorgar puntuación agregada.
-- **GP-FR-004**: Antes de un ensayo comparativo, el protocolo MUST congelar revisión, alcance, tareas, rúbrica/oráculo, manifiestos, presupuesto, modelo, runtime e identidad del evaluador, conservando sus hashes y evitando la contaminación de casos públicos.
-- **GP-FR-005**: El protocolo MUST definir los tres brazos NO_EXTRA_HARNESS, SDD_ONLY y GOVERNED_HARNESS, controles de seguridad idénticos, orden contrabalanceado, `k`, criterios de parada y denominadores antes de ejecutar; MUST requerir una validación sintética o de contrato como primera fase futura, no ejecutada en este preflight.
-- **GP-FR-006**: El protocolo MUST especificar medidas separadas para resultado funcional, fiabilidad, independencia/reconstrucción, coste total y por tarea aceptada, recuperación, cobertura de obligaciones, trazabilidad y seguridad; falsos bloqueos benignos y violaciones críticas se informan por separado.
-- **GP-FR-007**: El registro MUST mantener NOT_ASSESSED, NOT_TESTED y NOT_EVALUATED donde corresponda, incluir una siguiente prueba de cierre, y no publicar transcripciones crudas ni detalles de casos reservados.
-- **GP-FR-008**: Este paquete MUST conservar el estado preflight: no ejecuta comparación real, no incurre en gastos, no cambia reglas de rama, código, despliegue ni cuentas externas, y no implica autorización futura.
+- **FR-001**: El registro MUST delimitar la evaluación a `specs/011-retraso-incoherente/AC-037..AC-040` y la regresión `specs/011-retraso-incoherente/AC-041`, calificando siempre los identificadores compartidos con la ruta completa del paquete y distinguiéndola de `specs/011-unificacion-vercel/`.
+- **FR-002**: El informe MUST separar observaciones del preflight, afirmaciones históricas, lagunas y elementos no evaluados; MUST distinguir el SHA de main del head del PR y no presentar los checks del PR como ejecución independiente sobre main.
+- **FR-003**: El informe MUST registrar `specs/003-conectividad-local/AC-024..AC-027` como brecha de evidencia no cerrada y `specs/011-retraso-incoherente/SC-014` como comprobación de producción pendiente; MUST limitar cualquier conclusión al alcance citado y no otorgar puntuación agregada.
+- **FR-004**: Antes de un ensayo comparativo, el protocolo MUST congelar revisión, alcance, tareas, rúbrica/oráculo, manifiestos, presupuesto, modelo, runtime e identidad del evaluador, conservando sus hashes y evitando la contaminación de casos públicos.
+- **FR-005**: El protocolo MUST definir los tres brazos NO_EXTRA_HARNESS, SDD_ONLY y GOVERNED_HARNESS, controles de seguridad idénticos, orden contrabalanceado, `k`, criterios de parada y denominadores antes de ejecutar; MUST requerir una validación sintética o de contrato como primera fase futura, no ejecutada en este preflight.
+- **FR-006**: El protocolo MUST especificar medidas separadas para resultado funcional, fiabilidad, independencia/reconstrucción, coste total y por tarea aceptada, recuperación, cobertura de obligaciones, trazabilidad y seguridad; falsos bloqueos benignos y violaciones críticas se informan por separado.
+- **FR-007**: El registro MUST mantener NOT_ASSESSED, NOT_TESTED y NOT_EVALUATED donde corresponda, incluir una siguiente prueba de cierre, y no publicar transcripciones crudas ni detalles de casos reservados.
+- **FR-008**: Este paquete MUST conservar el estado preflight: no ejecuta comparación real, no incurre en gastos, no cambia reglas de rama, código, despliegue ni cuentas externas, y no implica autorización futura.
 
 ### Key Entities
 
@@ -82,11 +82,11 @@ Como evaluador independiente quiero localizar cada obligación, evidencia y esta
 
 ### Measurable Outcomes
 
-- **GP-SC-001**: El 100% de las referencias a identificadores BR/FR/INV/AC de los dos paquetes 011 en el informe y protocolo incluyen la ruta completa del paquete.
-- **GP-SC-002**: Cada observación del preflight tiene fuente y revisión/fecha o se marca explícitamente como no verificada; no se presenta ningún check del PR como ejecución nueva sobre main.
-- **GP-SC-003**: `specs/003-conectividad-local/AC-024..AC-027`, `specs/011-retraso-incoherente/SC-014`, seguridad, eficiencia y ejecución real mantienen estados que distinguen evidencia disponible de pendientes; el informe no produce una puntuación organizacional.
-- **GP-SC-004**: Los criterios de congelación, comparación y métricas quedan definidos antes de cualquier ensayo real, y ningún ensayo real comienza sin autorización explícita.
-- **GP-SC-005**: El registro de preflight y el protocolo no contienen transcripciones crudas ni detalles de casos reservados.
+- **SC-001**: El 100% de las referencias a identificadores BR/FR/INV/AC de los dos paquetes 011 en el informe y protocolo incluyen la ruta completa del paquete.
+- **SC-002**: Cada observación del preflight tiene fuente y revisión/fecha o se marca explícitamente como no verificada; no se presenta ningún check del PR como ejecución nueva sobre main.
+- **SC-003**: `specs/003-conectividad-local/AC-024..AC-027`, `specs/011-retraso-incoherente/SC-014`, seguridad, eficiencia y ejecución real mantienen estados que distinguen evidencia disponible de pendientes; el informe no produce una puntuación organizacional.
+- **SC-004**: Los criterios de congelación, comparación y métricas quedan definidos antes de cualquier ensayo real, y ningún ensayo real comienza sin autorización explícita.
+- **SC-005**: El registro de preflight y el protocolo no contienen transcripciones crudas ni detalles de casos reservados.
 
 ## Assumptions
 

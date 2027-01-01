@@ -4,11 +4,11 @@ Esta guía comprueba el preflight y el protocolo como documentos. No ejecuta la 
 
 ## Revisión manual
 
-1. Confirmar que cada requisito del paquete de retrasos se cita como `specs/011-retraso-incoherente/<ID>` y nunca como `011/<ID>`.
+1. Confirmar que cada requisito del paquete de retrasos se cita como `specs/011-retraso-incoherente/<ID>` y nunca como `011/<ID>`; identificar `specs/003-conectividad-local/AC-024..AC-027` por su propia ruta.
 2. Confirmar que los SHA de main, del head del PR, del informe y del auditor están diferenciados y asociados a sus fuentes.
-3. Confirmar que AC-024..AC-027 siguen abiertos, SC-014 figura pendiente y los checks del PR no se describen como evaluación nueva sobre main.
+3. Confirmar que `specs/003-conectividad-local/AC-024..AC-027` siguen abiertos, `specs/011-retraso-incoherente/SC-014` figura pendiente y los checks del PR no se describen como evaluación nueva sobre main.
 4. Confirmar que el informe no contiene datos reservados, transcripciones, puntuación agregada ni conclusiones de producción.
-5. Confirmar que el contrato lista congelación, brazos, controles, `k`, stops, denominadores y métricas antes de cualquier autorización futura.
+5. Confirmar que `protocol.md` distingue campos pendientes de parámetros aprobados y no presenta el contrato/sintético ni un ensayo real como ejecutados.
 
 ## Comprobación de orden del paquete
 
