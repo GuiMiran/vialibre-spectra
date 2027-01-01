@@ -11,5 +11,7 @@ Las comprobaciones locales son orientativas, no sustituyen a la evaluación inde
 
 El navegador bloqueó la navegación al dominio de producción (`ERR_BLOCKED_BY_CLIENT`): el destino del enlace es correcto pero su carga no se ha verificado aquí. Las fuentes externas de Rodalies también estaban bloqueadas o devolvieron 502. La prueba independiente, su mutante y la comprobación en una publicación autorizada quedan pendientes.
 
+Harness local: `python3 -I harness/check_change.py 4a9b0f3db4307c76450d174a4422df9e5510ec4c 8829d66c1ef804b8a95d542580349bcc0ac4d4ad` → OK, dos commits. CodeQL no detectó lenguajes analizables; no realizó análisis.
+
 ## Cambios protegidos
 Ninguno.

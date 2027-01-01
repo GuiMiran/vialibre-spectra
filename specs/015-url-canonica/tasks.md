@@ -14,6 +14,6 @@
 ## Comprobación y trazabilidad
 - [x] T006 Ejecutar pruebas existentes y verificar visualmente ambas vistas en dos tamaños; registrar límites en `specs/015-url-canonica/evidence.md`.
 - [x] T007 Registrar cambios y dudas en `app/TRAZA.md` y `app/DUDAS.md`.
-- [ ] T008 Ejecutar `harness/check_change.py` sobre el rango exacto; mantener pendiente la aceptación independiente y promoción en `specs/015-url-canonica/evidence.md`.
+- [x] T008 Ejecutar `harness/check_change.py` sobre el rango exacto; mantener pendiente la aceptación independiente y promoción en `specs/015-url-canonica/evidence.md`.
 
 T002 y T003 pueden avanzar en paralelo después de T001; T004 y T005 siguen a T003; T006–T008 siguen a la implementación. MVP: US1 y US2 juntos conservan la distinción de versiones.
