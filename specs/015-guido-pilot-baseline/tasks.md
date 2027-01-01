@@ -46,7 +46,7 @@
 **Purpose**: Verify the documentary package and its boundaries.
 
 - [x] T006 Review all package references, required IDs, and no-execution statements across `specs/015-guido-pilot-baseline/` (FR-001..FR-008, SC-001..SC-005).
-- [ ] T007 Run `python3 harness/check_change.py <base> <head>` for the committed package range and record the outcome in `specs/015-guido-pilot-baseline/evidence.md` (FR-002, SC-002).
+- [x] T007 Run `python3 harness/check_change.py <base> <head>` for the committed package range and record the outcome in `specs/015-guido-pilot-baseline/evidence.md` (FR-002, SC-002).
 
 ## Dependencies & Execution Order
 
