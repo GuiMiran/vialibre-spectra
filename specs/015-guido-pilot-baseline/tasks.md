@@ -22,7 +22,7 @@
 
 **Independent Test**: A reviewer traces every package-local requirement reference and distinguishes the PR head from main using the evidence and discrepancy records.
 
-- [x] T002 [US1] Document package-qualified identifier collisions and evidence discrepancies in `specs/015-guido-pilot-baseline/DUDAS.md`, identifying `Obligación.package` and `Obligación.identifier` per `data-model.md` (FR-001, SC-001).
+- [x] T002 [P] [US1] Document package-qualified identifier collisions and evidence discrepancies in `specs/015-guido-pilot-baseline/DUDAS.md`, identifying `Obligación.package` and `Obligación.identifier` per `data-model.md` (FR-001, SC-001).
 - [x] T003 [US1] Add a package-qualified obligation-to-evidence crosswalk and NOT_EVALUATED/NOT_TESTED states to `specs/015-guido-pilot-baseline/evidence.md`, using `Obligación.evidence` and `Obligación.status` per `data-model.md` (FR-003, FR-007, SC-003).
 
 ## Phase 4: User Story 2 - Preparar una comparación controlada (Priority: P2)
@@ -31,7 +31,7 @@
 
 **Independent Test**: A reviewer checks that all parameters are identified as fixed or unresolved before execution, and that no real trial can begin without separate human authorization.
 
-- [x] T004 [US2] Document the three-arm comparison protocol, controls, counterbalancing, `k`, stop rules, denominators, metrics, and authorization gates in `specs/015-guido-pilot-baseline/protocol.md`, using `Ejecución comparativa futura.arm`, `Ejecución comparativa futura.manifest_hashes`, `Ejecución comparativa futura.controls`, `Ejecución comparativa futura.k_and_stops`, and `Ejecución comparativa futura.outcomes` per `data-model.md` (FR-004, FR-005, FR-006, FR-008, SC-004).
+- [x] T004 [P] [US2] Document the three-arm comparison protocol, controls, counterbalancing, `k`, stop rules, denominators, metrics, and authorization gates in `specs/015-guido-pilot-baseline/protocol.md`, using `Ejecución comparativa futura.arm`, `Ejecución comparativa futura.manifest_hashes`, `Ejecución comparativa futura.controls`, `Ejecución comparativa futura.k_and_stops`, and `Ejecución comparativa futura.outcomes` per `data-model.md` (FR-004, FR-005, FR-006, FR-008, SC-004).
 
 ## Phase 5: User Story 3 - Seguir obligaciones y límites (Priority: P3)
 
