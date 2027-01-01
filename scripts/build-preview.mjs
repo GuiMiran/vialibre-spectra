@@ -27,6 +27,9 @@ for(const f of ['app.js','style.css','comun.css','vigilante.js']) {
 }
 const p=out+'/rodalies/index.html';
 let html=await readFile(p,'utf8');
+const historica=/  <p class="version-historica" data-testid="version-historica">[^\n]*<\/p>\n\n/;
+if(!historica.test(html))throw new Error('Falta el aviso de versión histórica de Rodalies');
+html=html.replace(historica,'');
 for(const f of ['app.js','style.css','comun.css','vigilante.js']) {
   html=html.replaceAll('../'+f,'../shared/'+f);
 }

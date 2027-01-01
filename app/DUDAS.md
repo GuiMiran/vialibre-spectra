@@ -129,3 +129,7 @@ Cada ambigüedad encontrada en las specs, con la capa afectada y la decisión to
 - P14-04: el día del horario se muestra como AAAA-MM-DD en las dos vistas: AC-033 lo comprueba así en Rodalies y el formato debe ser el mismo.
 - P14-05: una estación nueva del horario diario llega sin provincia. No se deduce por cercanía: con la estación conocida más próxima falla en 78 de 995. El filtro por zona avisa de cuántos trenes no puede situar. El 2026-12-23 no había ninguna estación nueva.
 - P14-03: España dibuja la media distancia con un punto algo menor; el color y su significado no cambian.
+
+## Paquete 015 — URL canónica
+- P15-01: El navegador del constructor bloqueó el dominio de producción y las fuentes externas de Rodalies; queda pendiente confirmar el destino y los datos reales desde un entorno autorizado y en el despliegue revisado.
+- P15-02: El HTML de Rodalies se comparte entre GitHub Pages y Vercel; el build elimina el aviso histórico, pero no se ha desplegado ni modificado ningún sitio.

@@ -60,6 +60,11 @@ h1 { margin: 0; font-size: 20px; letter-spacing: .2px; }
   margin: 0; padding: 9px 18px; background: #4A2224; color: #FFD9D9;
   border-bottom: 1px solid #7A3437; font-size: 14px;
 }
+.version-historica {
+  margin: 0; padding: 0 18px; background: var(--panel); color: var(--txt);
+  border-bottom: 1px solid var(--linea); font-size: 14px;
+}
+.version-historica a { display: inline-block; padding: 12px 0; color: var(--acento); }
 
 /* ---------- Layout ---------- */
 .layout {

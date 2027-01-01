@@ -6,6 +6,12 @@ Referencia funcional, Vía libre de Álvaro Hernández (@alvarohdezdp). Autor de
 
 [Aplicación de referencia](https://vialibre.soft-flow.app/mapa/) · [Framework SPECTRA](https://github.com/GuiMiran/spectra)
 
+## Versiones de Vía libre
+
+La entrada pública de esta reconstrucción es [Vía libre en producción](https://via-libre-rho.vercel.app/). Es independiente del proyecto original de Álvaro Hernández enlazado arriba.
+
+Las vistas históricas de GitHub Pages conservan la aplicación utilizada como evidencia de evaluación; los previews de evaluación son candidatos de prueba, no la entrada pública de producción.
+
 ## Origen y motivación de Vía libre
 
 El 30 de octubre de 2026, El Español y La Razón recogieron el relato del autor sobre una primera versión creada en 3–4 horas con datos públicos de posiciones de Renfe. Las noticias le atribuyen una crítica a la falta de innovación y una propuesta para combinar datos con sistemas de seguridad y alertas, incluyendo agentes de IA. También recogen su aclaración de que la aplicación particular no estaba destinada a controlar la circulación ferroviaria.
