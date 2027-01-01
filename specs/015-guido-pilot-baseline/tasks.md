@@ -31,7 +31,7 @@
 
 **Independent Test**: A reviewer checks that all parameters are identified as fixed or unresolved before execution, and that no real trial can begin without separate human authorization.
 
-- [x] T004 [US2] Document the three-arm comparison protocol, controls, counterbalancing, `k`, stop rules, denominators, metrics, and authorization gates in `specs/015-guido-pilot-baseline/protocol.md`, using `Ejecución comparativa futura.arm`, `Ejecución comparativa futura.manifest_hashes`, `Ejecución comparativa futura.controls`, `Ejecución comparativa futura.k_and_stops`, and `Ejecución comparativa futura.outcomes` per `data-model.md` (FR-004..FR-006, FR-008, SC-004).
+- [x] T004 [US2] Document the three-arm comparison protocol, controls, counterbalancing, `k`, stop rules, denominators, metrics, and authorization gates in `specs/015-guido-pilot-baseline/protocol.md`, using `Ejecución comparativa futura.arm`, `Ejecución comparativa futura.manifest_hashes`, `Ejecución comparativa futura.controls`, `Ejecución comparativa futura.k_and_stops`, and `Ejecución comparativa futura.outcomes` per `data-model.md` (FR-004, FR-005, FR-006, FR-008, SC-004).
 
 ## Phase 5: User Story 3 - Seguir obligaciones y límites (Priority: P3)
 
@@ -45,7 +45,7 @@
 
 **Purpose**: Verify the documentary package and its boundaries.
 
-- [x] T006 Review all package references, required IDs, and no-execution statements across `specs/015-guido-pilot-baseline/` (FR-001..FR-008, SC-001..SC-005).
+- [x] T006 Review all package references, required IDs, and no-execution statements across `specs/015-guido-pilot-baseline/` (FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, SC-001, SC-002, SC-003, SC-004, SC-005).
 - [x] T007 Run `python3 harness/check_change.py <base> <head>` for the committed package range and record the outcome in `specs/015-guido-pilot-baseline/evidence.md` (FR-002, SC-002).
 
 ## Dependencies & Execution Order
