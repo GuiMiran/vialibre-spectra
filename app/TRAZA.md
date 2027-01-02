@@ -208,3 +208,9 @@ Funciones en `app.js` salvo indicación. Selectores según HARNESS.md.
 - FR-062 · BR-047: `app.js::avisoInicial` no hace nada si la página no tiene `aviso-inicial`; `index.html` (ensayo) lo conserva.
 - FR-063 · BR-046/BR-048: `deployment/live/public/app.js::pintarCabecera`, `pintarTipos`, `pintarTrenes`, `pintarFicha`, `pintarLista`.
 - AC-059: `rodalies/index.html`, `details.vig-detalle`; contador, límites y mensajes quedan fuera.
+
+## Paquete 015 — URL canónica (changelog)
+- FR-065 / AC-060: `README.md` distingue producción, referencia original y evaluación.
+- FR-066 / AC-061: `index.html`, `rodalies/index.html` y `style.css` etiquetan las vistas históricas y enlazan producción sin redirección.
+- FR-067 / AC-062: `scripts/build-preview.mjs` excluye el aviso de Rodalies de producción; `test/url-canonica.test.mjs` comprueba ambas fuentes y el build.
+- FR-068: `specs/015-url-canonica/evidence.md` registra comprobaciones y límites. Las cifras de `landing/` se actualizan por el nuevo paquete y sus criterios.
